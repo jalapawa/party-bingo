@@ -92,6 +92,8 @@ export default function BoardScreen() {
       playSound('flip');
       buzz('impact');
       setNudge('');
+      // Show the new challenge straight away.
+      setSelected(i);
     } else {
       buzz('light');
       setNudge(status?.kind === 'cooldown' ? `Wait ${formatMs(status.msLeft)} for the next flip.` : hint);

@@ -264,10 +264,11 @@ export function Dialog({
 }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button">
-        <Pressable
-          onPress={() => {}}
-          accessibilityRole="none"
+      <View style={styles.backdrop}>
+        {/* Tapping outside closes. It sits beside the dialog, not around it: on the web a
+            button can't contain the dialog's own buttons. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <View
           style={[
             styles.dialog,
             light ? styles.dialogLight : styles.dialogDark,
@@ -275,8 +276,8 @@ export function Dialog({
           ]}
         >
           {children}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
