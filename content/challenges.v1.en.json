@@ -1,0 +1,458 @@
+{
+ "version": 1,
+ "language": "en",
+ "types": [
+  {
+   "id": "social",
+   "label": "Social media",
+   "color": "#FF2E97"
+  },
+  {
+   "id": "dares",
+   "label": "Dares",
+   "color": "#A34BFF"
+  },
+  {
+   "id": "talk",
+   "label": "Talk",
+   "color": "#22E4FF"
+  },
+  {
+   "id": "find",
+   "label": "Find it",
+   "color": "#7CFF6B"
+  },
+  {
+   "id": "team",
+   "label": "Team-ups",
+   "color": "#4D8BFF"
+  },
+  {
+   "id": "drinks",
+   "label": "Drinks",
+   "color": "#FFB020"
+  }
+ ],
+ "challenges": [
+  {
+   "id": "c001",
+   "type": "social",
+   "keyword": "SELFIE",
+   "text": "Take a selfie with someone you met tonight.",
+   "needsPhone": true
+  },
+  {
+   "id": "c002",
+   "type": "social",
+   "keyword": "BOOMERANG",
+   "text": "Film a boomerang of at least four people jumping at once.",
+   "needsPhone": true
+  },
+  {
+   "id": "c003",
+   "type": "social",
+   "keyword": "VOICE NOTE",
+   "text": "Send a voice message to the last person you texted, singing their name.",
+   "needsPhone": true
+  },
+  {
+   "id": "c004",
+   "type": "social",
+   "keyword": "TREND",
+   "text": "Recreate a trending sound or meme with at least one other person.",
+   "needsPhone": true
+  },
+  {
+   "id": "c005",
+   "type": "social",
+   "keyword": "STORY",
+   "text": "Post a story from the party with a caption someone else chose for you.",
+   "needsPhone": true
+  },
+  {
+   "id": "c006",
+   "type": "social",
+   "keyword": "SLOW-MO",
+   "text": "Film a slow-motion video of someone doing a dramatic hair flip.",
+   "needsPhone": true
+  },
+  {
+   "id": "c007",
+   "type": "social",
+   "keyword": "OLD PHOTO",
+   "text": "Show the group the oldest photo of yourself on your phone.",
+   "needsPhone": true
+  },
+  {
+   "id": "c008",
+   "type": "social",
+   "keyword": "GROUP PIC",
+   "text": "Get a photo with at least six people in it, everyone pulling a face.",
+   "needsPhone": true
+  },
+  {
+   "id": "c009",
+   "type": "social",
+   "keyword": "EMOJI",
+   "text": "Text a friend who isn't here a message written only in emojis. They have to guess what's happening.",
+   "needsPhone": true
+  },
+  {
+   "id": "c010",
+   "type": "social",
+   "keyword": "PANORAMA",
+   "text": "Take a panorama where the same person appears twice.",
+   "needsPhone": true
+  },
+  {
+   "id": "c011",
+   "type": "dares",
+   "keyword": "ACCENT",
+   "text": "Speak in a fake accent for the next 10 minutes. Nobody may call you out.",
+   "needsPhone": false
+  },
+  {
+   "id": "c012",
+   "type": "dares",
+   "keyword": "DANCE MOVE",
+   "text": "Start a dance move and get three people to copy it.",
+   "needsPhone": false
+  },
+  {
+   "id": "c013",
+   "type": "dares",
+   "keyword": "AIR GUITAR",
+   "text": "Play a 20-second air guitar solo on the next chorus.",
+   "needsPhone": false
+  },
+  {
+   "id": "c014",
+   "type": "dares",
+   "keyword": "STATUE",
+   "text": "Freeze like a statue for one full minute, whatever happens around you.",
+   "needsPhone": false
+  },
+  {
+   "id": "c015",
+   "type": "dares",
+   "keyword": "NARRATOR",
+   "text": "Narrate what someone is doing for one minute, nature-documentary style.",
+   "needsPhone": false
+  },
+  {
+   "id": "c016",
+   "type": "dares",
+   "keyword": "RAP",
+   "text": "Rap four lines about the host.",
+   "needsPhone": false
+  },
+  {
+   "id": "c017",
+   "type": "dares",
+   "keyword": "MIME",
+   "text": "Mime ordering a pizza until someone guesses what you're doing.",
+   "needsPhone": false
+  },
+  {
+   "id": "c018",
+   "type": "dares",
+   "keyword": "WRONG HAND",
+   "text": "Use only your other hand for the next 15 minutes.",
+   "needsPhone": false
+  },
+  {
+   "id": "c019",
+   "type": "dares",
+   "keyword": "CATWALK",
+   "text": "Walk across the room like it's a fashion runway, with a pose at the end.",
+   "needsPhone": false
+  },
+  {
+   "id": "c020",
+   "type": "dares",
+   "keyword": "WHISPER",
+   "text": "Only whisper for the next 10 minutes.",
+   "needsPhone": false
+  },
+  {
+   "id": "c021",
+   "type": "talk",
+   "keyword": "COMPLIMENT",
+   "text": "Give someone you barely know a specific, sincere compliment.",
+   "needsPhone": false
+  },
+  {
+   "id": "c022",
+   "type": "talk",
+   "keyword": "TOAST",
+   "text": "Give a 30-second toast to the host. Glasses up at the end.",
+   "needsPhone": false
+  },
+  {
+   "id": "c023",
+   "type": "talk",
+   "keyword": "SECRET",
+   "text": "Learn one fact about someone that nobody else here knows.",
+   "needsPhone": false
+  },
+  {
+   "id": "c024",
+   "type": "talk",
+   "keyword": "EMBARRASS",
+   "text": "Get someone to tell you their most embarrassing story.",
+   "needsPhone": false
+  },
+  {
+   "id": "c025",
+   "type": "talk",
+   "keyword": "TOP 3",
+   "text": "Agree with a stranger on the top three songs of all time.",
+   "needsPhone": false
+  },
+  {
+   "id": "c026",
+   "type": "talk",
+   "keyword": "ORIGIN",
+   "text": "Find out how two other guests first met.",
+   "needsPhone": false
+  },
+  {
+   "id": "c027",
+   "type": "talk",
+   "keyword": "DEBATE",
+   "text": "Start a friendly debate: is a hot dog a sandwich? Get three people to take a side.",
+   "needsPhone": false
+  },
+  {
+   "id": "c028",
+   "type": "talk",
+   "keyword": "FUN FACT",
+   "text": "Teach someone a fun fact they didn't know.",
+   "needsPhone": false
+  },
+  {
+   "id": "c029",
+   "type": "talk",
+   "keyword": "DREAM JOB",
+   "text": "Ask three people what their dream job was as a kid.",
+   "needsPhone": false
+  },
+  {
+   "id": "c030",
+   "type": "talk",
+   "keyword": "ADVICE",
+   "text": "Ask the oldest person here for the best advice they ever got.",
+   "needsPhone": false
+  },
+  {
+   "id": "c031",
+   "type": "find",
+   "keyword": "TWIN",
+   "text": "Find someone wearing the same color as you and take a photo together.",
+   "needsPhone": false
+  },
+  {
+   "id": "c032",
+   "type": "find",
+   "keyword": "BIRTHDAY",
+   "text": "Find someone whose birthday is in the same month as yours.",
+   "needsPhone": false
+  },
+  {
+   "id": "c033",
+   "type": "find",
+   "keyword": "LEFTIES",
+   "text": "Find two left-handed people and introduce them to each other.",
+   "needsPhone": false
+  },
+  {
+   "id": "c034",
+   "type": "find",
+   "keyword": "POLYGLOT",
+   "text": "Find someone who speaks at least three languages.",
+   "needsPhone": false
+  },
+  {
+   "id": "c035",
+   "type": "find",
+   "keyword": "SAME NAME",
+   "text": "Find someone whose name starts with the same letter as yours.",
+   "needsPhone": false
+  },
+  {
+   "id": "c036",
+   "type": "find",
+   "keyword": "TRAVELLER",
+   "text": "Find the person here who has been to the most countries.",
+   "needsPhone": false
+  },
+  {
+   "id": "c037",
+   "type": "find",
+   "keyword": "PET",
+   "text": "Find someone with a pet and see a photo of it.",
+   "needsPhone": false
+  },
+  {
+   "id": "c038",
+   "type": "find",
+   "keyword": "TATTOO",
+   "text": "Find someone with a tattoo and hear the story behind it.",
+   "needsPhone": false
+  },
+  {
+   "id": "c039",
+   "type": "find",
+   "keyword": "MUSICIAN",
+   "text": "Find someone who plays an instrument.",
+   "needsPhone": false
+  },
+  {
+   "id": "c040",
+   "type": "find",
+   "keyword": "SAME TOWN",
+   "text": "Find someone who grew up in the same region as you.",
+   "needsPhone": false
+  },
+  {
+   "id": "c041",
+   "type": "team",
+   "keyword": "HIGH FIVES",
+   "text": "Collect high fives from 5 different people in under one minute.",
+   "needsPhone": false
+  },
+  {
+   "id": "c042",
+   "type": "team",
+   "keyword": "PYRAMID",
+   "text": "Build a three-person pyramid (or a safe attempt) and get a photo of it.",
+   "needsPhone": true
+  },
+  {
+   "id": "c043",
+   "type": "team",
+   "keyword": "CHOIR",
+   "text": "Get four people to sing one chorus together.",
+   "needsPhone": false
+  },
+  {
+   "id": "c044",
+   "type": "team",
+   "keyword": "HUMAN KNOT",
+   "text": "Do a human knot with at least five people and untangle it.",
+   "needsPhone": false
+  },
+  {
+   "id": "c045",
+   "type": "team",
+   "keyword": "LINE UP",
+   "text": "Get five people to line up by birthday without talking.",
+   "needsPhone": false
+  },
+  {
+   "id": "c046",
+   "type": "team",
+   "keyword": "CONGA",
+   "text": "Start a conga line with at least four people.",
+   "needsPhone": false
+  },
+  {
+   "id": "c047",
+   "type": "team",
+   "keyword": "SYNC",
+   "text": "Do a 10-second synchronized dance with one other person.",
+   "needsPhone": false
+  },
+  {
+   "id": "c048",
+   "type": "team",
+   "keyword": "MIRROR",
+   "text": "Mirror someone's movements for one minute without them noticing.",
+   "needsPhone": false
+  },
+  {
+   "id": "c049",
+   "type": "team",
+   "keyword": "PHOTO SHOOT",
+   "text": "Direct a dramatic album-cover photo of three people.",
+   "needsPhone": true
+  },
+  {
+   "id": "c050",
+   "type": "team",
+   "keyword": "HANDSHAKE",
+   "text": "Invent a secret handshake with someone and teach it to a third person.",
+   "needsPhone": false
+  },
+  {
+   "id": "c051",
+   "type": "drinks",
+   "keyword": "CHEERS",
+   "text": "Clink glasses with ten different people.",
+   "needsPhone": false
+  },
+  {
+   "id": "c052",
+   "type": "drinks",
+   "keyword": "BARTENDER",
+   "text": "Mix a drink for someone and give it a name.",
+   "needsPhone": false
+  },
+  {
+   "id": "c053",
+   "type": "drinks",
+   "keyword": "WATER",
+   "text": "Bring three people a glass of water. Hydration matters.",
+   "needsPhone": false
+  },
+  {
+   "id": "c054",
+   "type": "drinks",
+   "keyword": "CHUG RACE",
+   "text": "Race someone to finish a glass of water (or a drink of your choice).",
+   "needsPhone": false
+  },
+  {
+   "id": "c055",
+   "type": "drinks",
+   "keyword": "TOAST TWIN",
+   "text": "Make someone else give a toast and drink to it together.",
+   "needsPhone": false
+  },
+  {
+   "id": "c056",
+   "type": "drinks",
+   "keyword": "SIGNATURE",
+   "text": "Find out everyone's favorite drink in your group of friends.",
+   "needsPhone": false
+  },
+  {
+   "id": "c057",
+   "type": "drinks",
+   "keyword": "NEVER EVER",
+   "text": "Play three rounds of Never Have I Ever with two other people.",
+   "needsPhone": false
+  },
+  {
+   "id": "c058",
+   "type": "drinks",
+   "keyword": "SOMMELIER",
+   "text": "Describe your drink like a wine expert to someone.",
+   "needsPhone": false
+  },
+  {
+   "id": "c059",
+   "type": "drinks",
+   "keyword": "BLIND TASTE",
+   "text": "Guess a drink blindfolded that someone hands you.",
+   "needsPhone": false
+  },
+  {
+   "id": "c060",
+   "type": "drinks",
+   "keyword": "REFILL",
+   "text": "Refill the glasses of everyone around you.",
+   "needsPhone": false
+  }
+ ]
+}

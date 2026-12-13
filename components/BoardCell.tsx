@@ -1,0 +1,139 @@
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, Text, View } from 'react-native';
+
+import type { Cell } from '../engine/board';
+import type { Challenge } from '../engine/types';
+import { typeById } from '../content/deck';
+import { colors, fonts, glow, numberColor } from '../theme';
+import { CheckIcon, LockIcon } from './icons';
+
+interface Props {
+  cell: Cell;
+  challenge: Challenge | undefined;
+  size: number;
+  max: number;
+  blocked: boolean;
+  inLine: boolean;
+  onPress: () => void;
+}
+
+/** One bingo square: hidden number, open keyword, or done. Turns over when flipped. */
+export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress }: Props) {
+  const turn = useRef(new Animated.Value(cell.state === 'hidden' ? 0 : 1)).current;
+  const prev = useRef(cell.state);
+  useEffect(() => {
+    if (prev.current === 'hidden' && cell.state !== 'hidden') {
+      turn.setValue(0);
+      Animated.spring(turn, { toValue: 1, useNativeDriver: false, friction: 7, tension: 60 }).start();
+    }
+    prev.current = cell.state;
+  }, [cell.state, turn]);
+
+  const type = challenge ? typeById[challenge.type] : undefined;
+  const color = type?.color ?? colors.line;
+  const { state } = cell;
+
+  let borderColor: string = colors.line;
+  let borderWidth = 1.5;
+  let backgroundColor: string = colors.surface;
+  let boxShadow: string | undefined;
+  if (state === 'open') {
+    borderColor = color;
+    borderWidth = 2;
+    backgroundColor = colors.raised;
+    boxShadow = glow(color, 14, '55');
+  }
+  if (state === 'done') {
+    borderColor = inLine ? colors.gold : color;
+    borderWidth = inLine ? 3 : 2;
+    backgroundColor = color;
+    boxShadow = inLine ? glow(colors.gold, 16, '8C') : undefined;
+  }
+
+  const label =
+    state === 'hidden'
+      ? `Number ${cell.n}${blocked ? ', locked for now' : ', tap to flip'}`
+      : state === 'open'
+        ? `${challenge?.keyword}, open. Tap to read`
+        : `${challenge?.keyword}, done`;
+  const keyFont = size < 60 ? 10 : 12;
+
+  return (
+    <Animated.View
+      style={{
+        width: size,
+        height: size,
+        transform: [
+          { perspective: 600 },
+          { rotateY: turn.interpolate({ inputRange: [0, 1], outputRange: state === 'hidden' ? ['0deg', '0deg'] : ['90deg', '0deg'] }) },
+        ],
+      }}
+    >
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={({ pressed }) => ({
+          flex: 1,
+          borderRadius: 16,
+          borderWidth,
+          borderColor,
+          backgroundColor,
+          boxShadow,
+          opacity: blocked ? 0.5 : 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 4,
+          transform: pressed ? [{ scale: 0.96 }] : undefined,
+        })}
+      >
+        {state === 'hidden' && (
+          <>
+            <Text style={{ fontFamily: fonts.displayBold, fontSize: Math.min(30, size * 0.42), color: numberColor(cell.n, max) }}>
+              {cell.n}
+            </Text>
+            {blocked && (
+              <View style={{ position: 'absolute', top: 6, right: 6 }}>
+                <LockIcon color={colors.muted} size={12} />
+              </View>
+            )}
+          </>
+        )}
+        {state === 'open' && (
+          <>
+            <Text style={{ position: 'absolute', top: 5, left: 8, fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted }}>
+              {cell.n}
+            </Text>
+            <Text
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              style={{
+                fontFamily: fonts.displayBold,
+                fontSize: keyFont,
+                lineHeight: keyFont + 2,
+                letterSpacing: 0.5,
+                textAlign: 'center',
+                color: colors.ink,
+              }}
+            >
+              {challenge?.keyword}
+            </Text>
+            <View style={{ position: 'absolute', bottom: 7, width: 22, height: 4, borderRadius: 2, backgroundColor: color }} />
+          </>
+        )}
+        {state === 'done' && (
+          <>
+            <CheckIcon color={colors.cardInk} size={size < 60 ? 20 : 26} strokeWidth={3.5} />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ fontFamily: fonts.displayBold, fontSize: 10, lineHeight: 12, textAlign: 'center', color: colors.cardInk }}
+            >
+              {challenge?.keyword}
+            </Text>
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
+  );
+}
