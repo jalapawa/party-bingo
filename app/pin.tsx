@@ -1,15 +1,13 @@
-// Screen 8: My PIN. A witness QR that changes every 30 seconds, and the PIN
-// itself behind a hold-to-show button.
+// Screen 8: My PIN. A witness QR to scan, and the PIN itself behind a hold-to-show button.
 
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { buzz } from '../components/haptics';
 import { QrCode } from '../components/QrCode';
 import { Button, ConfirmDialog, Header, Muted, Panel, Screen } from '../components/ui';
-import { useNow } from '../components/useNow';
-import { msUntilNextQr, QR_SLOT_MS, witnessQrPayload } from '../engine/witness';
+import { witnessQrPayload } from '../engine/witness';
 import { useGame } from '../store/game';
 import { useHydrated } from '../store/useHydrated';
 import { colors, fonts, glow } from '../theme';
@@ -17,7 +15,6 @@ import { colors, fonts, glow } from '../theme';
 export default function PinScreen() {
   const router = useRouter();
   const hydrated = useHydrated();
-  const now = useNow(250);
   const game = useGame((g) => g.game);
   const newPin = useGame((g) => g.newPin);
   const [showing, setShowing] = useState(false);
@@ -25,8 +22,7 @@ export default function PinScreen() {
   if (!hydrated) return null;
   if (!game) return <Redirect href="/" />;
 
-  const left = msUntilNextQr(now);
-  const payload = witnessQrPayload(game.config, game.pin, now);
+  const payload = witnessQrPayload(game.config, game.pin);
 
   return (
     <Screen scroll>
@@ -35,13 +31,7 @@ export default function PinScreen() {
         Saw someone finish a challenge? Let them scan this, or type your PIN into their phone yourself. Never type it on your
         own phone.
       </Muted>
-      <View style={{ alignItems: 'center', gap: 12 }}>
-        <QrCode value={payload} size={200} glowColor={colors.pink} label="Your witness QR code, refreshes every 30 seconds" />
-        <View style={{ width: 200, height: 6, borderRadius: 3, backgroundColor: colors.line, overflow: 'hidden' }}>
-          <View style={{ height: 6, width: `${(left / QR_SLOT_MS) * 100}%`, backgroundColor: colors.pink, borderRadius: 3 }} />
-        </View>
-        <Muted style={{ fontSize: 12 }}>New code in {Math.ceil(left / 1000)} s · old ones stop working</Muted>
-      </View>
+      <QrCode value={payload} size={200} glowColor={colors.pink} label="Your witness QR code" />
       <Pressable
         onPressIn={() => {
           buzz('select');

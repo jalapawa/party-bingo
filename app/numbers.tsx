@@ -29,6 +29,12 @@ export default function NumbersScreen() {
     return i < 0 ? 0 : i;
   });
   const [confirm, setConfirm] = useState(false);
+  // True right after a square is picked: the next digit replaces its number instead of adding to it.
+  const [fresh, setFresh] = useState(true);
+  const select = (i: number) => {
+    setActive(i);
+    setFresh(true);
+  };
   const size = game?.config.size ?? 4;
   const cell = useCellSize(size, 330);
 
@@ -56,7 +62,7 @@ export default function NumbersScreen() {
   const press = (k: string) => {
     buzz('select');
     if (k === 'Next') {
-      setActive(nextIndex(active));
+      select(nextIndex(active));
       return;
     }
     const current = draft[active];
@@ -65,15 +71,17 @@ export default function NumbersScreen() {
       const s = current == null ? '' : String(current).slice(0, -1);
       next[active] = s ? Number(s) : null;
       setDraft(next);
+      setFresh(false);
       return;
     }
-    let s = current == null ? '' : String(current);
+    let s = current == null || fresh ? '' : String(current);
     s = s.length >= maxDigits ? k : s + k; // a full square starts over
+    setFresh(false);
     const n = Number(s);
     next[active] = n === 0 ? null : n;
     setDraft(next);
     // Move on once no further digit could still give a valid number.
-    if (n > 0 && n * 10 > max) setActive(nextIndexAfter(next, active));
+    if (n > 0 && n * 10 > max) select(nextIndexAfter(next, active));
   };
 
   const nextIndexAfter = (d: (number | null)[], from: number) => {
@@ -121,7 +129,7 @@ export default function NumbersScreen() {
               key={i}
               onPress={() => {
                 buzz('select');
-                setActive(i);
+                select(i);
               }}
               accessibilityRole="button"
               accessibilityLabel={`Square ${i + 1}, ${n == null ? 'empty' : `number ${n}`}${bad ? (problem === 'duplicate' ? ', used twice' : `, not between 1 and ${max}`) : ''}${isActive ? ', selected' : ''}`}

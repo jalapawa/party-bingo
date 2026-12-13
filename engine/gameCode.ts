@@ -138,12 +138,13 @@ export function decodeGameCode(input: string): DecodeResult {
   return { ok: true, config, code: formatCode(raw) };
 }
 
-export const OPEN_LIMIT_RANGE = [1, 5] as const;
+/** Open limit 1–5, or 0 for no limit. */
+export const OPEN_LIMIT_RANGE = [0, 5] as const;
 export const COOLDOWN_RANGE = [0, 15] as const;
 
 function validateConfig(c: GameConfig) {
   if (!SIZES.includes(c.size)) throw new Error('Board size must be 3, 4 or 5');
-  if (c.openLimit < OPEN_LIMIT_RANGE[0] || c.openLimit > OPEN_LIMIT_RANGE[1]) throw new Error('Open limit must be 1–5');
+  if (c.openLimit < OPEN_LIMIT_RANGE[0] || c.openLimit > OPEN_LIMIT_RANGE[1]) throw new Error('Open limit must be 0 (no limit) to 5');
   if (c.cooldownMin < COOLDOWN_RANGE[0] || c.cooldownMin > COOLDOWN_RANGE[1]) throw new Error('Cooldown must be 0–15');
   if (c.typeMask <= 0 || c.typeMask >= 64) throw new Error('At least one challenge type');
   if (c.seed < 0 || c.seed > MAX_SEED) throw new Error('Seed out of range');

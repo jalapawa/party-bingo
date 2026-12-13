@@ -11,10 +11,13 @@ import {
   flip,
   flipStatus,
   isFullBoard,
+  jokersLeft,
+  lineKey,
   luckyFill,
   newCells,
   numberProblems,
   numbersReady,
+  swapNumber,
 } from '../board';
 import { challengeFor, gamePool, maskForTypes, poolSize, typesInMask } from '../deck';
 import { ALPHABET, decodeGameCode, encodeGameCode, extractCode, gameLink, MAX_SEED, normalizeCode } from '../gameCode';
@@ -26,7 +29,6 @@ import {
   drawPin,
   isValidPin,
   PIN_DIVISOR,
-  QR_SLOT_MS,
   witnessQrPayload,
 } from '../witness';
 
@@ -83,6 +85,7 @@ describe('game code', () => {
     for (const c of [
       { ...config, size: 3 as const, openLimit: 1, cooldownMin: 0, typeMask: 1, seed: 0 },
       { ...config, size: 5 as const, openLimit: 5, cooldownMin: 15, typeMask: 63, seed: MAX_SEED },
+      { ...config, openLimit: 0 },
     ]) {
       const back = decodeGameCode(encodeGameCode(c));
       assert.ok(back.ok);
@@ -200,6 +203,13 @@ describe('flipping', () => {
     assert.equal(complete(start, 0, '1', 0), null);
   });
 
+  it('open limit 0 means no limit', () => {
+    const free = { openLimit: 0, cooldownMin: 0 };
+    let cells = start;
+    for (let i = 0; i < 9; i++) cells = flip(cells, i, free, 0, 0)!.cells;
+    assert.ok(cells.every((c) => c.state === 'open'));
+  });
+
   it('cooldown 0 lets you flip straight away', () => {
     const r = flip(start, 0, { openLimit: 3, cooldownMin: 0 }, 0, 500)!;
     assert.equal(flipStatus(r.cells, { openLimit: 3, cooldownMin: 0 }, r.cooldownEnd, 500).kind, 'ready');
@@ -219,6 +229,27 @@ describe('bingo', () => {
     assert.deepEqual(completedLines(cells, 3), [[0, 4, 8]]);
     assert.equal(isFullBoard(cells), false);
     assert.equal(isFullBoard(cells.map((c) => ({ ...c, state: 'done' as const }))), true);
+  });
+});
+
+describe('jokers', () => {
+  const done = (cells: ReturnType<typeof newCells>, idx: number[]) =>
+    cells.map((c, i) => (idx.includes(i) ? { ...c, state: 'done' as const } : c));
+
+  it('earns one joker per completed line', () => {
+    const cells = done(newCells([1, 2, 3, 4, 5, 6, 7, 8, 9]), [0, 1, 2, 4, 8]);
+    assert.equal(jokersLeft(cells, 3, 0), 2);
+    assert.equal(jokersLeft(cells, 3, 2), 0);
+    assert.deepEqual(completedLines(cells, 3).map(lineKey), ['0-1-2', '0-4-8']);
+  });
+
+  it('swaps an open square to an unused number in range', () => {
+    const cells = flip(newCells([1, 2, 3, 4]), 0, { openLimit: 2, cooldownMin: 0 }, 0, 0)!.cells;
+    assert.equal(swapNumber(cells, 0, 3, 20, 5), null, 'already on the board');
+    assert.equal(swapNumber(cells, 0, 21, 20, 5), null, 'out of range');
+    assert.equal(swapNumber(cells, 1, 9, 20, 5), null, 'not open');
+    const swapped = swapNumber(cells, 0, 9, 20, 5)!;
+    assert.deepEqual(swapped[0], { n: 9, state: 'open', openedAt: 5 });
   });
 });
 
@@ -255,30 +286,23 @@ describe('witness PIN', () => {
 describe('witness QR', () => {
   const own = drawPin(config, seededRng(1));
   const friend = drawPin(config, seededRng(2), own);
-  const t = 1_800_000_000_000;
 
-  it('accepts a fresh code', () => {
-    const payload = witnessQrPayload(config, friend, t);
-    assert.deepEqual(checkWitnessQr(config, payload, own, t + 5_000), { ok: true, pin: friend });
-  });
-
-  it('expires after about 90 seconds', () => {
-    const payload = witnessQrPayload(config, friend, t);
-    assert.ok(checkWitnessQr(config, payload, own, t + 55_000).ok);
-    const late = checkWitnessQr(config, payload, own, t + 3 * QR_SLOT_MS + QR_SLOT_MS);
-    assert.deepEqual(late, { ok: false, reason: 'expired' });
+  it('accepts a friend\'s code, and it stays the same', () => {
+    const payload = witnessQrPayload(config, friend);
+    assert.equal(witnessQrPayload(config, friend), payload);
+    assert.deepEqual(checkWitnessQr(config, payload, own), { ok: true, pin: friend });
   });
 
   it('rejects your own code, another game and random QR codes', () => {
-    assert.deepEqual(checkWitnessQr(config, witnessQrPayload(config, own, t), own, t), { ok: false, reason: 'own' });
-    const other = witnessQrPayload({ ...config, seed: 1 }, friend, t);
-    assert.deepEqual(checkWitnessQr(config, other, own, t), { ok: false, reason: 'otherGame' });
-    assert.deepEqual(checkWitnessQr(config, 'https://example.com', own, t), { ok: false, reason: 'notWitness' });
+    assert.deepEqual(checkWitnessQr(config, witnessQrPayload(config, own), own), { ok: false, reason: 'own' });
+    const other = witnessQrPayload({ ...config, seed: 1 }, friend);
+    assert.deepEqual(checkWitnessQr(config, other, own), { ok: false, reason: 'otherGame' });
+    assert.deepEqual(checkWitnessQr(config, 'https://example.com', own), { ok: false, reason: 'notWitness' });
   });
 
   it('rejects a tampered PIN', () => {
-    const payload = witnessQrPayload(config, friend, t).split('.');
+    const payload = witnessQrPayload(config, friend).split('.');
     payload[1] = own === '0000' ? '0001' : '0000';
-    assert.equal(checkWitnessQr(config, payload.join('.'), own, t).ok, false);
+    assert.equal(checkWitnessQr(config, payload.join('.'), own).ok, false);
   });
 });

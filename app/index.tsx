@@ -18,6 +18,7 @@ import { typesOn, useSettings } from '../store/settings';
 import { colors, fonts, glow } from '../theme';
 
 const SIZES: BoardSize[] = [3, 4, 5];
+const NO_LIMIT_STOP = 6;
 
 export default function SetupScreen() {
   const router = useRouter();
@@ -56,10 +57,7 @@ export default function SetupScreen() {
   return (
     <Screen scroll>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <View style={{ flexShrink: 1 }}>
-          <Logo />
-          <Muted style={{ marginTop: 8, maxWidth: 260 }}>Pick your numbers, flip them into challenges, complete a line.</Muted>
-        </View>
+        <Logo />
         <IconButton label="App settings" onPress={() => router.push('/settings')}>
           <GearIcon color={colors.muted} />
         </IconButton>
@@ -176,8 +174,15 @@ export default function SetupScreen() {
       </View>
 
       <Panel style={{ gap: 12 }}>
-        <SliderRow label="Open at once" valueText={String(s.openLimit)}>
-          <Slider label="Open at once" value={s.openLimit} min={1} max={5} onChange={s.setOpenLimit} />
+        <SliderRow label="Open at once" valueText={s.openLimit === 0 ? 'No limit' : String(s.openLimit)}>
+          {/* The last stop (6) means no limit, stored as 0. */}
+          <Slider
+            label="Open at once"
+            value={s.openLimit === 0 ? NO_LIMIT_STOP : s.openLimit}
+            min={1}
+            max={NO_LIMIT_STOP}
+            onChange={(v) => s.setOpenLimit(v === NO_LIMIT_STOP ? 0 : v)}
+          />
         </SliderRow>
         <SliderRow label="Cooldown between flips" valueText={s.cooldownMin === 0 ? 'Off' : `${s.cooldownMin} min`}>
           <Slider label="Cooldown between flips, minutes" value={s.cooldownMin} min={0} max={15} onChange={s.setCooldownMin} />
@@ -185,13 +190,12 @@ export default function SetupScreen() {
       </Panel>
 
       <View style={{ marginTop: 'auto', gap: 10 }}>
-        <Muted style={{ textAlign: 'center', color: tooFew ? colors.amber : colors.muted }}>
-          {on.length === 0
-            ? 'Turn on at least one challenge type.'
-            : tooFew
-              ? `Need at least ${squares} challenges. Turn on another type.`
-              : `${squares} squares, drawn from ${pool} challenges (numbers 1–${pool})`}
-        </Muted>
+        {/* Only shown when the game can't be created, to say why. */}
+        {(tooFew || on.length === 0) && (
+          <Muted style={{ textAlign: 'center', color: colors.amber }}>
+            {on.length === 0 ? 'Turn on at least one challenge type.' : `Need at least ${squares} challenges. Turn on another type.`}
+          </Muted>
+        )}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button
             title="Join"

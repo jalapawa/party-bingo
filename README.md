@@ -6,11 +6,12 @@ One codebase builds the Android app and a website (GitHub Pages), so friends wit
 
 ## How a game works
 
-1. **Set up**: pick challenge types, board size (3×3 to 5×5), how many challenges may be open at once (1–5, default 3) and the cooldown between flips (off to 15 min, default 5).
+1. **Set up**: pick challenge types, board size (3×3 to 5×5), how many challenges may be open at once (1–5 or no limit, default 3) and the cooldown between flips (off to 15 min, default 5).
 2. **Create game**: shows a QR code with a link like `https://jalapawa.github.io/party-bingo/#g=7K2F-QX9M-4T`, plus the code itself for typing. Any phone camera opens the link in the browser; the app's Join screen scans it too.
 3. **Pick your numbers**: each square gets a different number from 1 to the number of challenges in play. Lucky fill fills the rest. Lock in starts the game.
 4. **Play**: flip a number to see its keyword, tap the keyword for the full challenge. The same number hides the same challenge for everyone.
-5. **Get it confirmed**: a witness types their 4-digit PIN on your phone (hidden), or, in the app, you scan the witness QR on their My PIN screen. That QR changes every 30 seconds and works for about 90 seconds.
+5. **Get it confirmed**: a witness types their 4-digit PIN on your phone (hidden), or, in the app, you scan the witness QR on their My PIN screen.
+6. **Bingo**: a finished row, column or diagonal lights up and earns a joker. A joker swaps an open challenge's number for a new one.
 
 ## Under the hood
 
@@ -18,8 +19,8 @@ One codebase builds the Android app and a website (GitHub Pages), so friends wit
 | --- | --- |
 | Game code (45 bits + check character, Crockford base32) | `engine/gameCode.ts` |
 | Seeded shuffle of the challenge list (RankIt's mulberry32 + Fisher–Yates) | `engine/deck.ts`, `engine/random.ts`, `engine/shuffle.ts` |
-| Open limit, cooldown, bingo lines | `engine/board.ts` |
-| Witness PIN (valid when hash(game, PIN) % 50 = 0) and expiring witness QR | `engine/witness.ts` |
+| Open limit, cooldown, bingo lines, jokers | `engine/board.ts` |
+| Witness PIN (valid when hash(game, PIN) % 50 = 0) and witness QR | `engine/witness.ts` |
 | Challenges (permanent ids, versioned) | `content/challenges.v1.en.json` |
 | Screens (expo-router) | `app/` |
 | Saved settings and the running game (zustand + AsyncStorage / browser storage) | `store/` |

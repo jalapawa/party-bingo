@@ -1,5 +1,6 @@
-// The challenge card (light, like RankIt's prompt card) and the dark
-// "Get it confirmed" panel with the witness PIN pad and the QR scanner.
+// The challenge card (light, like RankIt's prompt card), the dark
+// "Get it confirmed" panel with the witness PIN pad and the QR scanner, and
+// the joker panel that swaps an open square to a new number.
 
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -13,29 +14,34 @@ import { buzz } from './haptics';
 import { Scanner, SCANNER_AVAILABLE } from './Scanner';
 import { playSound } from './sounds';
 import { Button, Dialog, Muted, styles as ui } from './ui';
-import { formatMs, useNow } from './useNow';
 
 interface Props {
   cell: Cell | null;
   challenge: Challenge | undefined;
   config: GameConfig;
   ownPin: string;
-  lockUntil: number;
-  wrongTries: number;
+  /** Jokers the player can spend now. */
+  jokers: number;
+  /** Highest number in this game. */
+  max: number;
+  /** Numbers already on the board (a joker can't pick these). */
+  boardNumbers: number[];
   onClose: () => void;
   onConfirmed: (witnessPin: string) => void;
-  onWrongPin: () => void;
+  /** Swaps the square to number n. Returns false if that isn't allowed. */
+  onJoker: (n: number) => boolean;
 }
 
 export function ChallengeDialog(props: Props) {
   const { cell, challenge } = props;
-  const [confirming, setConfirming] = useState(false);
-  useEffect(() => setConfirming(false), [cell?.n]);
+  const [mode, setMode] = useState<'card' | 'confirm' | 'joker'>('card');
+  useEffect(() => setMode('card'), [cell?.n]);
+  const confirming = mode !== 'card';
   const visible = !!cell && !!challenge;
   const type = challenge ? typeById[challenge.type] : undefined;
   const color = type?.color ?? colors.line;
   const close = () => {
-    setConfirming(false);
+    setMode('card');
     props.onClose();
   };
 
@@ -80,14 +86,35 @@ export function ChallengeDialog(props: Props) {
               </Text>
             </Pressable>
             {cell!.state === 'open' && (
-              <Button title="Get it confirmed" height={52} style={{ flex: 1.5 }} onPress={() => setConfirming(true)} />
+              <Button title="Get it confirmed" height={52} style={{ flex: 1.5 }} onPress={() => setMode('confirm')} />
             )}
           </View>
+          {cell!.state === 'open' && props.jokers > 0 && (
+            <Pressable
+              onPress={() => setMode('joker')}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                {
+                  height: 48,
+                  borderRadius: 16,
+                  borderWidth: 2,
+                  borderColor: '#E0A800',
+                  backgroundColor: '#FFF6D6',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                pressed && ui.pressed,
+              ]}
+            >
+              <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.cardInk, textAlign: 'center' }}>
+                Swap with a joker ({props.jokers} left)
+              </Text>
+            </Pressable>
+          )}
         </>
       )}
-      {visible && confirming && (
-        <ConfirmPanel {...props} challenge={challenge!} onBack={() => setConfirming(false)} />
-      )}
+      {visible && mode === 'confirm' && <ConfirmPanel {...props} challenge={challenge!} onBack={() => setMode('card')} />}
+      {visible && mode === 'joker' && <JokerPanel {...props} challenge={challenge!} onBack={() => setMode('card')} />}
     </Dialog>
   );
 }
@@ -135,13 +162,11 @@ function ConfirmPanel(props: Props & { challenge: Challenge; onBack: () => void 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 
 function PinPad(props: Props) {
-  const now = useNow(500);
   const [pin, setPin] = useState('');
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
-  const lockLeft = Math.max(0, props.lockUntil - now);
 
   const press = (k: string) => {
-    if (!k || lockLeft > 0) return;
+    if (!k) return;
     buzz('select');
     if (k === '⌫') {
       setPin(pin.slice(0, -1));
@@ -166,9 +191,7 @@ function PinPad(props: Props) {
       setMsg({ text: "That's your own PIN. A witness has to type theirs.", bad: true });
       return;
     }
-    const left = 3 - (props.wrongTries + 1);
-    props.onWrongPin();
-    setMsg(left > 0 ? { text: `Not a valid PIN. ${left} ${left === 1 ? 'try' : 'tries'} left`, bad: true } : null);
+    setMsg({ text: 'Not a valid PIN for this game. Try again.', bad: true });
   };
 
   return (
@@ -185,7 +208,7 @@ function PinPad(props: Props) {
               height: 56,
               borderRadius: 14,
               borderWidth: 2,
-              borderColor: i === pin.length && lockLeft === 0 ? colors.pink : colors.line,
+              borderColor: i === pin.length ? colors.pink : colors.line,
               backgroundColor: colors.night,
               alignItems: 'center',
               justifyContent: 'center',
@@ -202,10 +225,10 @@ function PinPad(props: Props) {
           textAlign: 'center',
           fontFamily: fonts.bodySemi,
           fontSize: 13,
-          color: lockLeft > 0 || msg?.bad ? colors.red : colors.muted,
+          color: msg?.bad ? colors.red : colors.muted,
         }}
       >
-        {lockLeft > 0 ? `Too many tries. Wait ${formatMs(lockLeft)}` : (msg?.text ?? '')}
+        {msg?.text ?? ''}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {KEYS.map((k, i) => (
@@ -226,7 +249,7 @@ function PinPad(props: Props) {
                 backgroundColor: colors.raised,
                 alignItems: 'center',
                 justifyContent: 'center',
-                opacity: !k ? 0 : lockLeft > 0 ? 0.4 : 1,
+                opacity: k ? 1 : 0,
               },
               pressed && ui.pressed,
             ]}
@@ -242,7 +265,7 @@ function PinPad(props: Props) {
 function ScanTab(props: Props) {
   const [msg, setMsg] = useState<string | null>(null);
   const onScan = (data: string) => {
-    const r = checkWitnessQr(props.config, data, props.ownPin, Date.now());
+    const r = checkWitnessQr(props.config, data, props.ownPin);
     if (r.ok) {
       props.onConfirmed(r.pin);
       return;
@@ -253,7 +276,6 @@ function ScanTab(props: Props) {
       {
         notWitness: "That isn't a witness code. Ask them to open My PIN.",
         otherGame: 'That code is from a different game.',
-        expired: 'That code has expired. Ask them to show a fresh one.',
         own: "That's your own code. Someone else has to confirm.",
       }[r.reason],
     );
@@ -261,11 +283,96 @@ function ScanTab(props: Props) {
   return (
     <>
       <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.soft }}>
-        Ask the witness to open My PIN, then point your camera at their QR. Their QR changes every 30 seconds, so photos
-        of it don't work.
+        Ask the witness to open My PIN, then point your camera at their QR.
       </Text>
       <Scanner onScan={onScan} height={230} hint="Point at the witness's QR" />
       {msg && <Text style={{ textAlign: 'center', fontFamily: fonts.bodySemi, fontSize: 13, color: colors.red }}>{msg}</Text>}
+    </>
+  );
+}
+
+/** Joker: pick a new number for an open square. */
+function JokerPanel(props: Props & { challenge: Challenge; onBack: () => void }) {
+  const [text, setText] = useState('');
+  const n = Number(text);
+  const maxDigits = String(props.max).length;
+  let problem = '';
+  if (text) {
+    if (n < 1 || n > props.max) problem = `Pick a number from 1 to ${props.max}.`;
+    else if (props.boardNumbers.includes(n)) problem = `${n} is already on your board.`;
+  }
+  const ready = !!text && !problem;
+
+  const press = (k: string) => {
+    buzz('select');
+    if (k === '⌫') setText(text.slice(0, -1));
+    else if (k === 'C') setText('');
+    else setText((text.length >= maxDigits ? '' : text) + k);
+  };
+
+  const swap = () => {
+    if (!ready) return;
+    if (props.onJoker(n)) {
+      playSound('flip');
+      buzz('success');
+    }
+  };
+
+  return (
+    <>
+      <View>
+        <Text style={[ui.dialogTitle, { color: colors.gold }]}>Use a joker</Text>
+        <Muted>
+          Swap #{props.cell!.n} {props.challenge.keyword} for a new number. You get one joker for every line you finish.
+        </Muted>
+      </View>
+      <View
+        style={{
+          alignSelf: 'center',
+          minWidth: 120,
+          height: 64,
+          paddingHorizontal: 16,
+          borderRadius: 16,
+          borderWidth: 2,
+          borderColor: problem ? colors.red : colors.gold,
+          backgroundColor: colors.night,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 34, color: text ? colors.ink : colors.line }}>{text || '–'}</Text>
+      </View>
+      <Text style={{ minHeight: 18, textAlign: 'center', fontFamily: fonts.bodySemi, fontSize: 13, color: colors.red }}>{problem}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => (
+          <Pressable
+            key={k}
+            onPress={() => press(k)}
+            accessibilityRole="button"
+            accessibilityLabel={k === '⌫' ? 'Delete' : k === 'C' ? 'Clear' : k}
+            style={({ pressed }) => [
+              {
+                width: '31.5%',
+                flexGrow: 1,
+                height: 46,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: colors.line,
+                backgroundColor: colors.raised,
+                alignItems: 'center',
+                justifyContent: 'center',
+              },
+              pressed && ui.pressed,
+            ]}
+          >
+            <Text style={{ fontFamily: fonts.display, fontSize: 20, color: colors.ink }}>{k}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Button title="Back" kind="quiet" height={48} style={{ flex: 1 }} onPress={props.onBack} />
+        <Button title="Swap" height={48} style={{ flex: 1.4 }} disabled={!ready} onPress={swap} />
+      </View>
     </>
   );
 }

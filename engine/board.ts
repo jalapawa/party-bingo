@@ -16,6 +16,7 @@ export interface Cell {
 }
 
 export interface Rules {
+  /** 0 = no limit. */
   openLimit: number;
   cooldownMin: number;
 }
@@ -66,7 +67,7 @@ export type FlipStatus =
 
 export function flipStatus(cells: readonly Cell[], rules: Rules, cooldownEnd: number, now: number): FlipStatus {
   if (!cells.some((c) => c.state === 'hidden')) return { kind: 'allFlipped' };
-  if (openCount(cells) >= rules.openLimit) return { kind: 'limit' };
+  if (rules.openLimit > 0 && openCount(cells) >= rules.openLimit) return { kind: 'limit' };
   if (now < cooldownEnd) return { kind: 'cooldown', msLeft: cooldownEnd - now };
   return { kind: 'ready' };
 }
@@ -84,7 +85,7 @@ export function flip(
   const next = cells.slice();
   next[index] = { ...next[index], state: 'open', openedAt: now };
   // The cooldown is stored as an end time, so it keeps running while the phone is locked.
-  return { cells: next, cooldownEnd: now + rules.cooldownMin * 60_000 };
+  return { cells: next, cooldownEnd: rules.cooldownMin > 0 ? now + rules.cooldownMin * 60_000 : 0 };
 }
 
 /** Marks an open square done. Frees its slot towards the open limit. */
@@ -92,6 +93,26 @@ export function complete(cells: readonly Cell[], index: number, witness: string,
   if (cells[index]?.state !== 'open') return null;
   const next = cells.slice();
   next[index] = { ...next[index], state: 'done', doneAt: now, confirmedBy: witness };
+  return next;
+}
+
+// ---------- jokers ----------
+
+/** One joker per completed line. */
+export const jokersLeft = (cells: readonly Cell[], size: number, used: number) =>
+  Math.max(0, completedLines(cells, size).length - used);
+
+/**
+ * Joker: an open square gets a new number (and so a new challenge). The new
+ * number must be in range and not already on the board. The square stays
+ * open, so it doesn't use a flip or start the cooldown.
+ */
+export function swapNumber(cells: readonly Cell[], index: number, newN: number, max: number, now: number): Cell[] | null {
+  if (cells[index]?.state !== 'open') return null;
+  if (!Number.isInteger(newN) || newN < 1 || newN > max) return null;
+  if (cells.some((c) => c.n === newN)) return null;
+  const next = cells.slice();
+  next[index] = { n: newN, state: 'open', openedAt: now };
   return next;
 }
 
@@ -112,5 +133,8 @@ export function bingoLines(size: BoardSize | number): number[][] {
 export function completedLines(cells: readonly Cell[], size: number): number[][] {
   return bingoLines(size).filter((line) => line.every((i) => cells[i]?.state === 'done'));
 }
+
+/** A stable name for a line, e.g. "0-5-10-15". */
+export const lineKey = (line: readonly number[]) => line.join('-');
 
 export const isFullBoard = (cells: readonly Cell[]) => cells.length > 0 && cells.every((c) => c.state === 'done');

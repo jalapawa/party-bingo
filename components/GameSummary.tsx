@@ -7,7 +7,7 @@ import { colors, fonts } from '../theme';
 import { Panel } from './ui';
 
 export const rulesText = (c: GameConfig) =>
-  `${c.openLimit} open at once · ${c.cooldownMin === 0 ? 'no cooldown' : `${c.cooldownMin} min cooldown`}`;
+  `${c.openLimit === 0 ? 'no open limit' : `${c.openLimit} open at once`} · ${c.cooldownMin === 0 ? 'no cooldown' : `${c.cooldownMin} min cooldown`}`;
 
 /** Board, rules and type chips for a game code. */
 export function GameSummary({ config, code }: { config: GameConfig; code?: string }) {

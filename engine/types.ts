@@ -34,7 +34,7 @@ export interface GameConfig {
   deckVersion: number;
   language: 'en';
   size: BoardSize;
-  /** How many challenges may be open (flipped, not yet done) at once. */
+  /** How many challenges may be open (flipped, not yet done) at once. 0 = no limit. */
   openLimit: number;
   /** Minutes to wait after a flip before the next one. 0 = no cooldown. */
   cooldownMin: number;

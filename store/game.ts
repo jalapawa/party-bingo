@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { complete, completedLines, flip, luckyFill, newCells, numbersReady, type Cell } from '../engine/board';
+import { complete, completedLines, flip, lineKey, luckyFill, newCells, numbersReady, swapNumber, type Cell } from '../engine/board';
 import { poolSize } from '../engine/deck';
 import { deck } from '../content/deck';
 import { encodeGameCode, MAX_SEED } from '../engine/gameCode';
@@ -23,10 +23,10 @@ export interface Game {
   cooldownEnd: number;
   /** This player's witness PIN for this game. */
   pin: string;
-  wrongTries: number;
-  lockUntil: number;
-  /** How many bingo lines the player has already celebrated. */
-  linesSeen: number;
+  /** Bingo lines already celebrated (see lineKey), so each line gets its animation once. */
+  celebrated: string[];
+  /** Jokers spent. One is earned per completed line. */
+  jokersUsed: number;
 }
 
 interface GameState {
@@ -39,16 +39,12 @@ interface GameState {
   lockIn: () => boolean;
   flipCell: (index: number, now: number) => boolean;
   completeCell: (index: number, witnessPin: string, now: number) => void;
-  /** Counts a wrong PIN. After 3 in a row the PIN pad locks for a minute. */
-  wrongPin: (now: number) => void;
-  resetTries: () => void;
+  /** Spends a joker: the open square at index gets number n. */
+  useJoker: (index: number, n: number, now: number) => boolean;
   newPin: () => void;
-  markLinesSeen: (n: number) => void;
+  markCelebrated: (keys: string[]) => void;
   leaveGame: () => void;
 }
-
-export const WRONG_TRIES_LIMIT = 3;
-export const LOCK_MS = 60_000;
 
 const freshGame = (code: string, config: GameConfig, isHost: boolean): Game => ({
   code,
@@ -59,9 +55,8 @@ const freshGame = (code: string, config: GameConfig, isHost: boolean): Game => (
   cells: [],
   cooldownEnd: 0,
   pin: drawPin(config, Math.random),
-  wrongTries: 0,
-  lockUntil: 0,
-  linesSeen: 0,
+  celebrated: [],
+  jokersUsed: 0,
 });
 
 export const useGame = create<GameState>()(
@@ -107,28 +102,44 @@ export const useGame = create<GameState>()(
         completeCell: (index, witnessPin, now) => {
           const g = get().game;
           const cells = g && complete(g.cells, index, witnessPin, now);
-          if (cells) update({ cells, wrongTries: 0 });
+          if (cells) update({ cells });
         },
-        wrongPin: (now) => {
+        useJoker: (index, n, now) => {
           const g = get().game;
-          if (!g) return;
-          const tries = g.wrongTries + 1;
-          if (tries >= WRONG_TRIES_LIMIT) update({ wrongTries: 0, lockUntil: now + LOCK_MS });
-          else update({ wrongTries: tries });
+          if (!g || completedLines(g.cells, g.config.size).length <= g.jokersUsed) return false;
+          const cells = swapNumber(g.cells, index, n, poolSize(deck, g.config.typeMask), now);
+          if (!cells) return false;
+          update({ cells, jokersUsed: g.jokersUsed + 1 });
+          return true;
         },
-        resetTries: () => update({ wrongTries: 0 }),
         newPin: () => {
           const g = get().game;
           if (g) update({ pin: drawPin(g.config, Math.random, g.pin) });
         },
-        markLinesSeen: (linesSeen) => update({ linesSeen }),
+        markCelebrated: (keys) => {
+          const g = get().game;
+          if (g) update({ celebrated: [...new Set([...g.celebrated, ...keys])] });
+        },
         leaveGame: () => set({ game: null }),
       };
     },
     {
       name: 'partybingo-game',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 1,
+      // Version 2: the PIN lock went away, lines are remembered by name, jokers arrived.
+      version: 2,
+      migrate: (saved, version) => {
+        const s = saved as { game: (Game & { linesSeen?: number; wrongTries?: number; lockUntil?: number }) | null };
+        if (version < 2 && s.game) {
+          const { linesSeen: _l, wrongTries: _w, lockUntil: _u, ...game } = s.game;
+          s.game = {
+            ...game,
+            celebrated: completedLines(game.cells, game.config.size).map(lineKey),
+            jokersUsed: 0,
+          };
+        }
+        return s as unknown as GameState;
+      },
       partialize: (s) => ({ game: s.game }),
     },
   ),

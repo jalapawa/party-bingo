@@ -14,11 +14,13 @@ interface Props {
   max: number;
   blocked: boolean;
   inLine: boolean;
+  /** Set when this square's line was just finished: a light runs along the line. */
+  celebrate?: { id: number; delay: number };
   onPress: () => void;
 }
 
 /** One bingo square: hidden number, open keyword, or done. Turns over when flipped. */
-export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress }: Props) {
+export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebrate, onPress }: Props) {
   const turn = useRef(new Animated.Value(cell.state === 'hidden' ? 0 : 1)).current;
   const prev = useRef(cell.state);
   useEffect(() => {
@@ -28,6 +30,18 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress
     }
     prev.current = cell.state;
   }, [cell.state, turn]);
+
+  // Bingo: the square jumps and flashes gold, one after another along the line.
+  const flash = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!celebrate) return;
+    flash.setValue(0);
+    Animated.sequence([
+      Animated.delay(celebrate.delay),
+      Animated.timing(flash, { toValue: 1, duration: 180, useNativeDriver: false }),
+      Animated.spring(flash, { toValue: 0, friction: 4, tension: 40, useNativeDriver: false }),
+    ]).start();
+  }, [celebrate?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const type = challenge ? typeById[challenge.type] : undefined;
   const color = type?.color ?? colors.line;
@@ -65,6 +79,7 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress
         height: size,
         transform: [
           { perspective: 600 },
+          { scale: flash.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] }) },
           { rotateY: turn.interpolate({ inputRange: [0, 1], outputRange: state === 'hidden' ? ['0deg', '0deg'] : ['90deg', '0deg'] }) },
         ],
       }}
@@ -122,6 +137,20 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress
             <View style={{ position: 'absolute', bottom: 7, width: 22, height: 4, borderRadius: 2, backgroundColor: color }} />
           </>
         )}
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: -2,
+            left: -2,
+            right: -2,
+            bottom: -2,
+            borderRadius: 16,
+            backgroundColor: colors.gold,
+            opacity: flash.interpolate({ inputRange: [0, 1], outputRange: [0, 0.85] }),
+            boxShadow: glow(colors.gold, 28, 'CC'),
+          }}
+        />
         {state === 'done' && (
           <>
             <CheckIcon color={colors.cardInk} size={size < 60 ? 20 : 26} strokeWidth={3.5} />
