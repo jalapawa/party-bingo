@@ -43,7 +43,7 @@ export function Screen({
   return (
     <View style={styles.screen}>
       {scroll ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={styles.fill} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={[inner, { flexGrow: 1 }]}>{children}</View>
         </ScrollView>
       ) : (
@@ -305,8 +305,12 @@ export function ConfirmDialog(props: {
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.night, alignItems: 'center' },
-  screenInner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
+  // No alignItems: 'center' on the outer views: on Android that sizes the screen to its
+  // longest line of text, which pushed everything past the right edge. The column is
+  // centred with alignSelf instead, at full width up to the phone-sized maximum.
+  screen: { flex: 1, backgroundColor: colors.night },
+  fill: { flex: 1, alignSelf: 'stretch' },
+  screenInner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', gap: 16 },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
   iconButton: {
     width: 44,
