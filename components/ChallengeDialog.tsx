@@ -20,6 +20,8 @@ interface Props {
   challenge: Challenge | undefined;
   config: GameConfig;
   ownPin: string;
+  /** Just flipped: show only a "Got it" button. */
+  firstLook?: boolean;
   /** Jokers the player can spend now. */
   jokers: number;
   /** Highest number in this game. */
@@ -64,32 +66,36 @@ export function ChallengeDialog(props: Props) {
               ? 'Someone who saw you do it confirms with their PIN or QR.'
               : 'Completed.'}
           </Text>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-            <Pressable
-              onPress={close}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                {
-                  flex: 1,
-                  height: 52,
-                  borderRadius: 16,
-                  borderWidth: 2,
-                  borderColor: colors.cardLine,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                pressed && ui.pressed,
-              ]}
-            >
-              <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.cardInk }}>
-                {cell!.state === 'open' ? 'Not yet' : 'Close'}
-              </Text>
-            </Pressable>
-            {cell!.state === 'open' && (
-              <Button title="Get it confirmed" height={52} style={{ flex: 1.5 }} onPress={() => setMode('confirm')} />
-            )}
-          </View>
-          {cell!.state === 'open' && props.jokers > 0 && (
+          {props.firstLook ? (
+            <Button title="Got it" height={52} style={{ marginTop: 4 }} onPress={close} />
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+              <Pressable
+                onPress={close}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  {
+                    flex: 1,
+                    height: 52,
+                    borderRadius: 16,
+                    borderWidth: 2,
+                    borderColor: colors.cardLine,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  },
+                  pressed && ui.pressed,
+                ]}
+              >
+                <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.cardInk }}>
+                  {cell!.state === 'open' ? 'Not yet' : 'Close'}
+                </Text>
+              </Pressable>
+              {cell!.state === 'open' && (
+                <Button title="Get it confirmed" height={52} style={{ flex: 1.5 }} onPress={() => setMode('confirm')} />
+              )}
+            </View>
+          )}
+          {cell!.state === 'open' && props.jokers > 0 && !props.firstLook && (
             <Pressable
               onPress={() => setMode('joker')}
               accessibilityRole="button"

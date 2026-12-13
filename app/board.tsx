@@ -30,6 +30,8 @@ export default function BoardScreen() {
   const store = useGame();
   const game = store.game;
   const [selected, setSelected] = useState<number | null>(null);
+  // The square whose challenge is being shown for the first time, right after its flip.
+  const [justFlipped, setJustFlipped] = useState<number | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const size = game?.config.size ?? 4;
   const cellSize = useCellSize(size, 240);
@@ -89,13 +91,15 @@ export default function BoardScreen() {
     const cell = game.cells[i];
     if (cell.state !== 'hidden') {
       playSound('tap');
+      setJustFlipped(null);
       setSelected(i);
       return;
     }
     if (store.flipCell(i, Date.now())) {
       playSound('flip');
       buzz('impact');
-      // Show the new challenge straight away.
+      // Show the new challenge straight away, with just a "Got it" button.
+      setJustFlipped(i);
       setSelected(i);
     } else {
       buzz('light');
@@ -215,10 +219,14 @@ export default function BoardScreen() {
         challenge={sel ? challengeFor(pool, sel.n) : undefined}
         config={game.config}
         ownPin={game.pin}
+        firstLook={selected != null && selected === justFlipped}
         jokers={jokers}
         max={max}
         boardNumbers={game.cells.map((c) => c.n)}
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          setSelected(null);
+          setJustFlipped(null);
+        }}
         onConfirmed={(witness) => {
           store.completeCell(selected!, witness, Date.now());
           setSelected(null);
