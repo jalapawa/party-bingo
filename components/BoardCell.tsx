@@ -84,7 +84,8 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, onPress
           alignItems: 'center',
           justifyContent: 'center',
           padding: 4,
-          transform: pressed ? [{ scale: 0.96 }] : undefined,
+          // Always an array: switching transform to undefined crashes on Android.
+          transform: [{ scale: pressed ? 0.96 : 1 }],
         })}
       >
         {state === 'hidden' && (
