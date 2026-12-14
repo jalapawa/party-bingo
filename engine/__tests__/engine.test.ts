@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import deckJson from '../../content/challenges.v1.en.json';
+import deckJson from '../../content/challenges.v2.en.json';
 import {
   bingoLines,
   complete,
@@ -23,14 +23,7 @@ import { challengeFor, gamePool, maskForTypes, poolSize, typesInMask } from '../
 import { ALPHABET, decodeGameCode, encodeGameCode, extractCode, gameLink, MAX_SEED, normalizeCode } from '../gameCode';
 import { seededRng } from '../random';
 import type { Deck, GameConfig } from '../types';
-import {
-  checkWitnessPin,
-  checkWitnessQr,
-  drawPin,
-  isValidPin,
-  PIN_DIVISOR,
-  witnessQrPayload,
-} from '../witness';
+import { checkWitnessPin, checkWitnessQr, drawPin, isValidPin, PIN_DIVISOR, witnessQrPayload } from '../witness';
 
 const deck = deckJson as Deck;
 
@@ -40,7 +33,7 @@ const config: GameConfig = {
   size: 4,
   openLimit: 3,
   cooldownMin: 5,
-  typeMask: maskForTypes(deck, ['social', 'dares', 'talk', 'find', 'team']),
+  typeMask: maskForTypes(deck, ['social', 'strangers', 'undercover']),
   seed: 123_456,
 };
 
@@ -53,6 +46,7 @@ describe('challenge file', () => {
       assert.ok(types.has(c.type), `${c.id} has unknown type ${c.type}`);
       assert.ok(c.keyword.length <= 11, `${c.id} keyword too long`);
       assert.ok(c.text.length > 0);
+      assert.ok([1, 2, 3].includes(c.stars), `${c.id} needs 1 to 3 stars`);
     }
   });
 
@@ -61,14 +55,10 @@ describe('challenge file', () => {
     assert.ok(deck.version < 64);
   });
 
-  it('fills a 5x5 board with any one type switched off', () => {
-    for (const t of deck.types) {
-      const mask = maskForTypes(
-        deck,
-        deck.types.map((x) => x.id).filter((id) => id !== t.id),
-      );
-      assert.ok(poolSize(deck, mask) >= 25);
-    }
+  it('fills a 5x5 board with only the always-on types', () => {
+    const always = deck.types.filter((t) => t.alwaysOn).map((t) => t.id);
+    assert.ok(always.length > 0);
+    assert.ok(poolSize(deck, maskForTypes(deck, always)) >= 25);
   });
 });
 
@@ -225,7 +215,9 @@ describe('bingo', () => {
   });
 
   it('finds completed lines and a full board', () => {
-    const cells = newCells([1, 2, 3, 4, 5, 6, 7, 8, 9]).map((c, i) => ({ ...c, state: [0, 4, 8].includes(i) ? 'done' : 'hidden' }) as const);
+    const cells = newCells([1, 2, 3, 4, 5, 6, 7, 8, 9]).map(
+      (c, i) => ({ ...c, state: [0, 4, 8].includes(i) ? 'done' : 'hidden' }) as const,
+    );
     assert.deepEqual(completedLines(cells, 3), [[0, 4, 8]]);
     assert.equal(isFullBoard(cells), false);
     assert.equal(isFullBoard(cells.map((c) => ({ ...c, state: 'done' as const }))), true);
@@ -287,7 +279,7 @@ describe('witness QR', () => {
   const own = drawPin(config, seededRng(1));
   const friend = drawPin(config, seededRng(2), own);
 
-  it('accepts a friend\'s code, and it stays the same', () => {
+  it("accepts a friend's code, and it stays the same", () => {
     const payload = witnessQrPayload(config, friend);
     assert.equal(witnessQrPayload(config, friend), payload);
     assert.deepEqual(checkWitnessQr(config, payload, own), { ok: true, pin: friend });

@@ -1,6 +1,6 @@
 // Small building blocks shared by the screens. Shapes and colors follow RankIt.
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   Modal,
   Pressable,
@@ -212,17 +212,24 @@ export function Slider({
   onChange: (v: number) => void;
 }) {
   const [width, setWidth] = useState(0);
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  // The slider's left edge on screen. The value comes from the finger's screen position minus
+  // this edge: locationX is measured from whatever view is under the finger (on Android that can
+  // be the thumb), which made the value jump back and forth near the ends.
+  const left = useRef(0);
+  const measure = () => ref.current?.measureInWindow((x: number) => (left.current = x));
   const THUMB = 26;
   const span = Math.max(1, width - THUMB);
   const fraction = (value - min) / (max - min);
   const pick = (e: GestureResponderEvent) => {
     if (!width) return;
-    const x = e.nativeEvent.locationX - THUMB / 2;
+    const x = e.nativeEvent.pageX - left.current - THUMB / 2;
     const v = Math.round(min + (Math.max(0, Math.min(span, x)) / span) * (max - min));
     if (v !== value) onChange(v);
   };
   return (
     <View
+      ref={ref}
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
@@ -232,11 +239,18 @@ export function Slider({
         if (e.nativeEvent.actionName === 'increment') onChange(Math.min(max, value + 1));
         if (e.nativeEvent.actionName === 'decrement') onChange(Math.max(min, value - 1));
       }}
-      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={(e: LayoutChangeEvent) => {
+        setWidth(e.nativeEvent.layout.width);
+        measure();
+      }}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onResponderGrant={pick}
+      onResponderGrant={(e) => {
+        // Measure again in case the screen scrolled since the last layout; this touch uses the last edge.
+        measure();
+        pick(e);
+      }}
       onResponderMove={pick}
       style={styles.slider}
     >

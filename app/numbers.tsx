@@ -2,9 +2,9 @@
 
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
-import { CELL_GAP, useCellSize } from '../components/boardSize';
+import { CELL_GAP } from '../components/boardSize';
 import { buzz } from '../components/haptics';
 import { playSound } from '../components/sounds';
 import { Button, ConfirmDialog, Header, Muted, Screen, styles as ui } from '../components/ui';
@@ -36,7 +36,14 @@ export default function NumbersScreen() {
     setFresh(true);
   };
   const size = game?.config.size ?? 4;
-  const cell = useCellSize(size, 330);
+  // Everything fits on one screen, no scrolling: the board takes whatever room is left between
+  // the text and the number pad, and the pad gets shorter on short phones.
+  const { height } = useWindowDimensions();
+  const short = height < 720;
+  const keyHeight = height < 660 ? 38 : short ? 44 : height > 820 ? 54 : 50;
+  const [area, setArea] = useState<{ w: number; h: number } | null>(null);
+  const fit = (room: number) => (room - CELL_GAP * (size - 1)) / size;
+  const cell = area ? Math.floor(Math.max(28, Math.min(fit(area.w), fit(area.h), 96))) : 0;
 
   if (!hydrated) return null;
   if (!game) return <Redirect href="/" />;
@@ -108,56 +115,63 @@ export default function NumbersScreen() {
     : undefined;
 
   return (
-    <Screen scroll>
+    <Screen style={{ gap: short ? 10 : 14 }}>
       <Header title="Pick your numbers" onBack={() => router.replace('/')} backLabel="Back to the start" />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <Muted style={{ flex: 1 }}>
-          {total} different numbers from 1 to {max}. Each one hides a challenge you won't see until the game starts.
+          {total} different numbers from 1 to {max}.{short ? '' : " Each one hides a challenge you won't see until the game starts."}
         </Muted>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ice }}>
           {filled} / {total}
         </Text>
       </View>
 
-      <View style={{ alignSelf: 'center', width: cell * size + CELL_GAP * (size - 1), flexDirection: 'row', flexWrap: 'wrap', gap: CELL_GAP }}>
-        {draft.map((n, i) => {
-          const isActive = i === active;
-          const problem = problems[i];
-          const bad = problem === 'range' || problem === 'duplicate';
-          return (
-            <Pressable
-              key={i}
-              onPress={() => {
-                buzz('select');
-                select(i);
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={`Square ${i + 1}, ${n == null ? 'empty' : `number ${n}`}${bad ? (problem === 'duplicate' ? ', used twice' : `, not between 1 and ${max}`) : ''}${isActive ? ', selected' : ''}`}
-              style={{
-                width: cell,
-                height: cell,
-                borderRadius: 16,
-                borderWidth: isActive ? 2 : 1.5,
-                borderStyle: n == null && !isActive ? 'dashed' : 'solid',
-                borderColor: isActive ? colors.pink : bad ? colors.red : colors.line,
-                backgroundColor: isActive ? colors.raised : n == null ? 'transparent' : colors.surface,
-                boxShadow: isActive ? glow(colors.pink, 16, '73') : undefined,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fonts.displayBold,
-                  fontSize: Math.min(28, cell * 0.42),
-                  color: n == null ? colors.muted : bad ? colors.red : isActive ? colors.ink : numberColor(n, max),
-                }}
-              >
-                {n ?? '–'}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View
+        style={{ flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center' }}
+        onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      >
+        {cell > 0 && (
+          <View style={{ width: cell * size + CELL_GAP * (size - 1), flexDirection: 'row', flexWrap: 'wrap', gap: CELL_GAP }}>
+            {draft.map((n, i) => {
+              const isActive = i === active;
+              const problem = problems[i];
+              const bad = problem === 'range' || problem === 'duplicate';
+              return (
+                <Pressable
+                  key={i}
+                  onPress={() => {
+                    buzz('select');
+                    select(i);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Square ${i + 1}, ${n == null ? 'empty' : `number ${n}`}${bad ? (problem === 'duplicate' ? ', used twice' : `, not between 1 and ${max}`) : ''}${isActive ? ', selected' : ''}`}
+                  style={{
+                    width: cell,
+                    height: cell,
+                    borderRadius: Math.min(16, cell * 0.25),
+                    borderWidth: isActive ? 2 : 1.5,
+                    borderStyle: n == null && !isActive ? 'dashed' : 'solid',
+                    borderColor: isActive ? colors.pink : bad ? colors.red : colors.line,
+                    backgroundColor: isActive ? colors.raised : n == null ? 'transparent' : colors.surface,
+                    boxShadow: isActive ? glow(colors.pink, 16, '73') : undefined,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: fonts.displayBold,
+                      fontSize: Math.min(28, cell * 0.42),
+                      color: n == null ? colors.muted : bad ? colors.red : isActive ? colors.ink : numberColor(n, max),
+                    }}
+                  >
+                    {n ?? '–'}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
       <Muted style={{ textAlign: 'center', minHeight: 19, color: badCount ? colors.red : colors.muted }}>
         {problems[active] === 'duplicate'
@@ -180,7 +194,7 @@ export default function NumbersScreen() {
               {
                 width: '31%',
                 flexGrow: 1,
-                height: 48,
+                height: keyHeight,
                 borderRadius: 14,
                 borderWidth: 1,
                 borderColor: colors.line,
@@ -198,7 +212,7 @@ export default function NumbersScreen() {
         ))}
       </View>
 
-      <View style={{ marginTop: 'auto', flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button
           title="Lucky fill"
           kind="outline"
