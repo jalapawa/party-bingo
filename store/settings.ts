@@ -30,8 +30,7 @@ export const useSettings = create<SettingsState>()(
       openLimit: 3,
       cooldownMin: 5,
       setSound: (sound) => set({ sound }),
-      toggleType: (id) =>
-        set((s) => ({ typesOff: s.typesOff.includes(id) ? s.typesOff.filter((t) => t !== id) : [...s.typesOff, id] })),
+      toggleType: (id) => set((s) => ({ typesOff: s.typesOff.includes(id) ? s.typesOff.filter((t) => t !== id) : [...s.typesOff, id] })),
       setSize: (size) => set({ size }),
       setOpenLimit: (openLimit) => set({ openLimit }),
       setCooldownMin: (cooldownMin) => set({ cooldownMin }),
@@ -51,4 +50,5 @@ export const useSettings = create<SettingsState>()(
   ),
 );
 
-export const typesOn = (typesOff: readonly string[]) => deck.types.map((t) => t.id).filter((id) => !typesOff.includes(id));
+/** Types in play: the always-on ones, plus every optional one not switched off. */
+export const typesOn = (typesOff: readonly string[]) => deck.types.filter((t) => t.alwaysOn || !typesOff.includes(t.id)).map((t) => t.id);

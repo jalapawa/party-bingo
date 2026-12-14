@@ -1,18 +1,19 @@
-// Screen 1: set up a game. Pick challenge types, board size, open limit and cooldown.
+// Screen 1: set up a game. Pick the optional challenge types, board size, open limit and cooldown.
+// A long press on a type shows an example challenge from it.
 
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
-import { GearIcon, CheckIcon, ScanIcon } from '../components/icons';
+import { GearIcon, CheckIcon, ScanIcon, Stars } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { buzz } from '../components/haptics';
 import { playSound } from '../components/sounds';
-import { Button, ConfirmDialog, IconButton, Label, Muted, Panel, Screen, Slider, styles as ui } from '../components/ui';
+import { Button, ConfirmDialog, Dialog, IconButton, Label, Muted, Panel, Screen, Slider, styles as ui } from '../components/ui';
 import { deck } from '../content/deck';
 import { maskForTypes, poolSize } from '../engine/deck';
 import { extractCode } from '../engine/gameCode';
-import type { BoardSize } from '../engine/types';
+import type { BoardSize, Challenge } from '../engine/types';
 import { useGame } from '../store/game';
 import { typesOn, useSettings } from '../store/settings';
 import { colors, fonts, glow } from '../theme';
@@ -26,6 +27,7 @@ export default function SetupScreen() {
   const game = useGame((g) => g.game);
   const createGame = useGame((g) => g.createGame);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [example, setExample] = useState<Challenge | null>(null);
 
   // The website is opened from a QR link like …/party-bingo/#g=7K2F-QX9M-4T: go straight to joining.
   useEffect(() => {
@@ -43,6 +45,16 @@ export default function SetupScreen() {
   const squares = s.size * s.size;
   const tooFew = pool < squares;
   const counts = Object.fromEntries(deck.types.map((t) => [t.id, deck.challenges.filter((c) => c.type === t.id).length]));
+  const optional = deck.types.filter((t) => !t.alwaysOn);
+  const always = deck.types.filter((t) => t.alwaysOn);
+
+  // A random challenge of the type, different from the one shown last when there is a choice.
+  const showExample = (typeId: string) => {
+    const all = deck.challenges.filter((c) => c.type === typeId);
+    const choices = all.length > 1 ? all.filter((c) => c.id !== example?.id) : all;
+    buzz('light');
+    setExample(choices[Math.floor(Math.random() * choices.length)] ?? null);
+  };
 
   const create = () => {
     setConfirmNew(false);
@@ -87,10 +99,20 @@ export default function SetupScreen() {
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <Label>Challenge types</Label>
-          <Muted style={{ fontSize: 12 }}>tap to include</Muted>
+          <Muted style={{ fontSize: 12 }}>tap to include · hold for an example</Muted>
         </View>
+        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }}>
+          Always in:{' '}
+          {always.map((t, i) => (
+            <Text key={t.id}>
+              {i > 0 ? ' and ' : ''}
+              <Text style={{ fontFamily: fonts.bodySemi, color: t.color }}>{t.label}</Text>
+            </Text>
+          ))}{' '}
+          ({always.reduce((n, t) => n + counts[t.id], 0)} challenges)
+        </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {deck.types.map((t) => {
+          {optional.map((t) => {
             const active = on.includes(t.id);
             return (
               <Pressable
@@ -99,7 +121,12 @@ export default function SetupScreen() {
                   buzz('select');
                   s.toggleType(t.id);
                 }}
+                onLongPress={() => showExample(t.id)}
+                delayLongPress={350}
                 accessibilityRole="checkbox"
+                accessibilityHint="Hold to see an example challenge"
+                accessibilityActions={[{ name: 'longpress', label: 'Show an example' }]}
+                onAccessibilityAction={(e) => e.nativeEvent.actionName === 'longpress' && showExample(t.id)}
                 accessibilityState={{ checked: active }}
                 accessibilityLabel={`${t.label}, ${counts[t.id]} challenges`}
                 style={({ pressed }) => [
@@ -215,6 +242,8 @@ export default function SetupScreen() {
         </View>
       </View>
 
+      <ExampleDialog challenge={example} onAnother={() => example && showExample(example.type)} onClose={() => setExample(null)} />
+
       <ConfirmDialog
         visible={confirmNew}
         title="Start a new game?"
@@ -236,5 +265,49 @@ function SliderRow({ label, valueText, children }: { label: string; valueText: s
       </View>
       {children}
     </View>
+  );
+}
+
+/** What a challenge type means: one example from it, as it would look on the card. */
+function ExampleDialog({ challenge, onAnother, onClose }: { challenge: Challenge | null; onAnother: () => void; onClose: () => void }) {
+  const type = challenge ? deck.types.find((t) => t.id === challenge.type) : undefined;
+  const color = type?.color ?? colors.line;
+  return (
+    <Dialog visible={!!challenge} onClose={onClose} light glowColor={color}>
+      {challenge && (
+        <>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ height: 28, paddingHorizontal: 12, borderRadius: 14, backgroundColor: color, justifyContent: 'center' }}>
+              <Text style={{ fontFamily: fonts.display, fontSize: 13, color: colors.cardInk }}>{type?.label}</Text>
+            </View>
+            <Stars n={challenge.stars} size={20} on={colors.goldOnCard} off={colors.cardLine} />
+          </View>
+          <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.cardMuted }}>Example challenge</Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 30, lineHeight: 34, color: colors.cardInk }}>{challenge.keyword}</Text>
+          <Text style={{ fontFamily: fonts.body, fontSize: 18, lineHeight: 26, color: colors.cardInk }}>{challenge.text}</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+            <Pressable
+              onPress={onAnother}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  height: 52,
+                  borderRadius: 16,
+                  borderWidth: 2,
+                  borderColor: colors.cardLine,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                pressed && ui.pressed,
+              ]}
+            >
+              <Text style={{ fontFamily: fonts.display, fontSize: 17, color: colors.cardInk }}>Another one</Text>
+            </Pressable>
+            <Button title="Got it" height={52} style={{ flex: 1 }} onPress={onClose} />
+          </View>
+        </>
+      )}
+    </Dialog>
   );
 }

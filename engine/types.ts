@@ -6,6 +6,8 @@ export interface ChallengeType {
   id: string;
   label: string;
   color: string;
+  /** Always part of the game: not shown as a choice on the setup screen. */
+  alwaysOn?: boolean;
 }
 
 export interface Challenge {
@@ -16,6 +18,8 @@ export interface Challenge {
   keyword: string;
   /** The full challenge, shown on the card. */
   text: string;
+  /** Difficulty: 1 easy, 2 medium, 3 hard. */
+  stars: 1 | 2 | 3;
   needsPhone: boolean;
 }
 

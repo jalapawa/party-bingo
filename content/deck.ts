@@ -1,5 +1,5 @@
 import type { ChallengeType, Deck } from '../engine/types';
-import en from './challenges.v1.en.json';
+import en from './challenges.v2.en.json';
 
 /** The challenge list this build plays. Its version goes into every game code. */
 export const deck: Deck = en as Deck;

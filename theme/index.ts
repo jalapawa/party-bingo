@@ -24,6 +24,8 @@ export const colors = {
   red: '#FF5C7A',
   /** a completed bingo line */
   gold: '#FFD24D',
+  /** difficulty stars on the light challenge card */
+  goldOnCard: '#E0A100',
 } as const;
 
 /** Color for a number, low (ice) to high (pink), like RankIt's revealed numbers. */

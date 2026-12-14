@@ -5,7 +5,7 @@ import type { Cell } from '../engine/board';
 import type { Challenge } from '../engine/types';
 import { typeById } from '../content/deck';
 import { colors, fonts, glow, numberColor } from '../theme';
-import { CheckIcon, LockIcon } from './icons';
+import { CheckIcon, LockIcon, Stars } from './icons';
 
 interface Props {
   cell: Cell;
@@ -66,7 +66,7 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
 
   const label =
     state === 'hidden'
-      ? `Number ${cell.n}${blocked ? ', locked for now' : ', tap to flip'}`
+      ? `Number ${cell.n}, ${challenge?.stars ?? 1} star${challenge?.stars === 1 ? '' : 's'}${blocked ? ', locked for now' : ', tap to flip'}`
       : state === 'open'
         ? `${challenge?.keyword}, open. Tap to read`
         : `${challenge?.keyword}, done`;
@@ -108,6 +108,11 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
             <Text style={{ fontFamily: fonts.displayBold, fontSize: Math.min(30, size * 0.42), color: numberColor(cell.n, max) }}>
               {cell.n}
             </Text>
+            {challenge && (
+              <View style={{ position: 'absolute', bottom: Math.max(5, size * 0.09) }}>
+                <Stars n={challenge.stars} size={Math.max(9, Math.min(14, size * 0.15))} on={colors.gold} off={colors.line} />
+              </View>
+            )}
             {blocked && (
               <View style={{ position: 'absolute', top: 6, right: 6 }}>
                 <LockIcon color={colors.muted} size={12} />
@@ -120,6 +125,11 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
             <Text style={{ position: 'absolute', top: 5, left: 8, fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted }}>
               {cell.n}
             </Text>
+            {challenge && (
+              <View style={{ position: 'absolute', top: 7, right: 7 }}>
+                <Stars n={challenge.stars} size={8} gap={1} on={colors.gold} off={colors.line} />
+              </View>
+            )}
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit

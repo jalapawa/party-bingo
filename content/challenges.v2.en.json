@@ -1,0 +1,1107 @@
+{
+ "version": 2,
+ "language": "en",
+ "types": [
+  {
+   "id": "social",
+   "label": "Social media",
+   "color": "#FF2E97"
+  },
+  {
+   "id": "strangers",
+   "label": "Strangers",
+   "color": "#22E4FF",
+   "alwaysOn": true
+  },
+  {
+   "id": "drinks",
+   "label": "Drinks",
+   "color": "#FFB020"
+  },
+  {
+   "id": "undercover",
+   "label": "Undercover",
+   "color": "#A34BFF",
+   "alwaysOn": true
+  },
+  {
+   "id": "house",
+   "label": "House party",
+   "color": "#7CFF6B"
+  }
+ ],
+ "challenges": [
+  {
+   "id": "c001",
+   "type": "social",
+   "keyword": "SELFIE",
+   "text": "Take a selfie with someone you met tonight.",
+   "stars": 1,
+   "needsPhone": true
+  },
+  {
+   "id": "c002",
+   "type": "social",
+   "keyword": "BOOMERANG",
+   "text": "Film a boomerang of at least four people jumping at once.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c003",
+   "type": "social",
+   "keyword": "VOICE NOTE",
+   "text": "Send a voice message to the last person you texted, singing their name.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c004",
+   "type": "social",
+   "keyword": "TREND",
+   "text": "Recreate a trending sound or meme with at least one other person.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c005",
+   "type": "social",
+   "keyword": "STORY",
+   "text": "Post a story from the party with a caption someone else chose for you.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c007",
+   "type": "social",
+   "keyword": "OLD PHOTO",
+   "text": "Show the group the oldest photo of yourself on your phone.",
+   "stars": 1,
+   "needsPhone": true
+  },
+  {
+   "id": "c009",
+   "type": "social",
+   "keyword": "EMOJI",
+   "text": "Text a friend who isn't here a message written only in emojis. Someone here decides what it is supposed to say.",
+   "stars": 1,
+   "needsPhone": true
+  },
+  {
+   "id": "c010",
+   "type": "social",
+   "keyword": "PANORAMA",
+   "text": "Take a panorama where the same person appears twice.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n011",
+   "type": "social",
+   "keyword": "RED CARPET",
+   "text": "Film a 20-second red-carpet interview with someone about their outfit.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n013",
+   "type": "social",
+   "keyword": "RECREATE",
+   "text": "Recreate an old photo from someone's camera roll: same pose, same faces.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n016",
+   "type": "social",
+   "keyword": "PHOTOBOMB",
+   "text": "Photobomb a photo someone else is taking, then ask them to show you the result.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n017",
+   "type": "social",
+   "keyword": "VIDEO CALL",
+   "text": "Video-call a friend who isn't here and introduce them to three people.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n021",
+   "type": "social",
+   "keyword": "THEN & NOW",
+   "text": "Take a group photo now and the same photo with the same people one hour later.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n025",
+   "type": "social",
+   "keyword": "STAR CAMEO",
+   "text": "Get a stranger to record a 5-second shout-out for your best friend.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n160",
+   "type": "social",
+   "keyword": "POSE PICKER",
+   "text": "Get a stranger to take your photo and they choose the pose.",
+   "stars": 1,
+   "needsPhone": true
+  },
+  {
+   "id": "n231",
+   "type": "social",
+   "keyword": "UNLOCKED",
+   "text": "Give someone your unlocked phone for one minute.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n232",
+   "type": "social",
+   "keyword": "CRINGE CAM",
+   "text": "Ask a stranger to film you, then do something embarrassing on camera.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "c021",
+   "type": "strangers",
+   "keyword": "COMPLIMENT",
+   "text": "Give someone you barely know a specific, sincere compliment.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c024",
+   "type": "strangers",
+   "keyword": "EMBARRASS",
+   "text": "Get someone to tell you their most embarrassing story.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c025",
+   "type": "strangers",
+   "keyword": "TOP 3",
+   "text": "Agree with a stranger on the top three songs of all time.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c026",
+   "type": "strangers",
+   "keyword": "ORIGIN",
+   "text": "Find out how two other guests first met.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c027",
+   "type": "strangers",
+   "keyword": "DEBATE",
+   "text": "Start a friendly debate: is a hot dog a sandwich? Get three people to take a side.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c028",
+   "type": "strangers",
+   "keyword": "FUN FACT",
+   "text": "Teach someone a fun fact they didn't know.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c029",
+   "type": "strangers",
+   "keyword": "DREAM JOB",
+   "text": "Ask three people what their dream job was as a kid.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n037",
+   "type": "strangers",
+   "keyword": "TWO TRUTHS",
+   "text": "Play two truths and a lie with someone you just met.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n038",
+   "type": "strangers",
+   "keyword": "RATHER",
+   "text": "Ask three people: fight one horse-sized duck or a hundred duck-sized horses? Get their reasons.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n044",
+   "type": "strangers",
+   "keyword": "PITCH",
+   "text": "Pitch a business idea to someone until they say they would invest in it.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n045",
+   "type": "strangers",
+   "keyword": "GUESS JOB",
+   "text": "Guess someone's job in three tries before they tell you.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n046",
+   "type": "strangers",
+   "keyword": "TALENT",
+   "text": "Find out someone's most unusual talent, and get them to show it.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n047",
+   "type": "strangers",
+   "keyword": "LIFE HACK",
+   "text": "Learn a life hack from someone and try it on the spot.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n050",
+   "type": "strangers",
+   "keyword": "SPEECH",
+   "text": "Give a 1-minute speech on a topic someone else picks for you.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "c031",
+   "type": "strangers",
+   "keyword": "TWIN",
+   "text": "Find someone wearing the same color as you and take a photo together.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c032",
+   "type": "strangers",
+   "keyword": "BIRTHDAY",
+   "text": "Find someone whose birthday is in the same month as yours.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c033",
+   "type": "strangers",
+   "keyword": "LEFTIES",
+   "text": "Find two left-handed people and introduce them to each other.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c034",
+   "type": "strangers",
+   "keyword": "POLYGLOT",
+   "text": "Find someone who speaks at least three languages.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c035",
+   "type": "strangers",
+   "keyword": "SAME NAME",
+   "text": "Find someone whose name starts with the same letter as yours.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c037",
+   "type": "strangers",
+   "keyword": "PET",
+   "text": "Find someone with a pet and see a photo of it.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c038",
+   "type": "strangers",
+   "keyword": "TATTOO",
+   "text": "Find someone with a tattoo and hear the story behind it.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n061",
+   "type": "strangers",
+   "keyword": "SAME YEAR",
+   "text": "Find someone born in the same year as you.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n062",
+   "type": "strangers",
+   "keyword": "TALLEST",
+   "text": "Find the tallest person here and stand back to back with them.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n067",
+   "type": "strangers",
+   "keyword": "4 EYES",
+   "text": "Get three people wearing glasses into one photo.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c041",
+   "type": "strangers",
+   "keyword": "HIGH FIVES",
+   "text": "Collect high fives from 5 different people in under one minute.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c046",
+   "type": "strangers",
+   "keyword": "CONGA",
+   "text": "Start a conga line with at least four people.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c047",
+   "type": "strangers",
+   "keyword": "SYNC",
+   "text": "Do a 10-second synchronized dance with one other person.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c048",
+   "type": "strangers",
+   "keyword": "MIRROR",
+   "text": "Mirror someone's movements for one minute without them noticing.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c049",
+   "type": "strangers",
+   "keyword": "PHOTO SHOOT",
+   "text": "Direct a dramatic album-cover photo of three people.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "c050",
+   "type": "strangers",
+   "keyword": "HANDSHAKE",
+   "text": "Invent a secret handshake with someone and teach it to a third person.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n089",
+   "type": "strangers",
+   "keyword": "FREEZE",
+   "text": "Get at least six people to freeze for five seconds on your signal.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n090",
+   "type": "strangers",
+   "keyword": "HUMAN WORD",
+   "text": "Spell a word with your bodies (at least four people) and photograph it.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n095",
+   "type": "strangers",
+   "keyword": "BACK2BACK",
+   "text": "Sit down on the floor and stand up again back to back with a partner, no hands.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n099",
+   "type": "strangers",
+   "keyword": "BRIDGE",
+   "text": "Make a tunnel of arms with at least six people and get someone to run through it.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n123",
+   "type": "strangers",
+   "keyword": "THE CIRCLE",
+   "text": "Find a circle of people dancing and dance in the middle for 10 seconds.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c012",
+   "type": "strangers",
+   "keyword": "DANCE MOVE",
+   "text": "Start a dance move and get three people to copy it.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n125",
+   "type": "strangers",
+   "keyword": "DANCE-OFF",
+   "text": "Challenge someone to a dance-off and let the crowd pick the winner.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n126",
+   "type": "strangers",
+   "keyword": "TEACH ME",
+   "text": "Get someone to teach you a dance move you've never done.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n127",
+   "type": "strangers",
+   "keyword": "SCHOOL",
+   "text": "Teach a dance move to two people until they can do it.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n128",
+   "type": "strangers",
+   "keyword": "SLOW DANCE",
+   "text": "Slow-dance with someone for a whole chorus of a fast song.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n129",
+   "type": "strangers",
+   "keyword": "GROUP DANCE",
+   "text": "Do a classic group dance (Macarena, YMCA, Cha Cha Slide...) with at least five people.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n132",
+   "type": "strangers",
+   "keyword": "THE DIP",
+   "text": "Dip a dance partner like the end of a ballroom dance.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n133",
+   "type": "strangers",
+   "keyword": "OPENER",
+   "text": "Start dancing when nobody is, and get two people to join you.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n134",
+   "type": "strangers",
+   "keyword": "COPYCAT",
+   "text": "Copy someone's dance moves for 30 seconds, right in front of them.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n137",
+   "type": "strangers",
+   "keyword": "PARTNERS",
+   "text": "Dance with three different partners during one song.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n138",
+   "type": "strangers",
+   "keyword": "SOLO",
+   "text": "Dance alone in the middle of the room for 15 seconds.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n139",
+   "type": "strangers",
+   "keyword": "TANGO",
+   "text": "Tango dramatically across the room with someone.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n140",
+   "type": "strangers",
+   "keyword": "MOONWALK",
+   "text": "Moonwalk across the floor.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n143",
+   "type": "strangers",
+   "keyword": "SHOE SWAP",
+   "text": "Swap shoes with someone you don't know and wear them for 1 minute.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n144",
+   "type": "strangers",
+   "keyword": "BORROWED",
+   "text": "Borrow a hat, jacket or glasses from someone and wear it for 5 minutes.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n145",
+   "type": "strangers",
+   "keyword": "TRADE UP",
+   "text": "Start with a bottle cap (or any small random object) and trade it three times for something better.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n148",
+   "type": "strangers",
+   "keyword": "WINGMAN",
+   "text": "Introduce two strangers to each other and find something they have in common.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n149",
+   "type": "strangers",
+   "keyword": "10 NAMES",
+   "text": "Learn the names of ten people you didn't know before tonight.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n150",
+   "type": "strangers",
+   "keyword": "PIGGYBACK",
+   "text": "Get a piggyback ride across the room.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n151",
+   "type": "strangers",
+   "keyword": "GROUP HUG",
+   "text": "Start a group hug with at least six people.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n152",
+   "type": "strangers",
+   "keyword": "FAN CLUB",
+   "text": "Get three people to chant your name.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n153",
+   "type": "strangers",
+   "keyword": "BAD JOKE",
+   "text": "Tell a bad joke to a group of three and get at least one laugh.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c019",
+   "type": "strangers",
+   "keyword": "CATWALK",
+   "text": "Walk across the room like it's a fashion runway, with a pose at the end. At least five people have to watch.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n157",
+   "type": "strangers",
+   "keyword": "JUMP",
+   "text": "Go to the middle of the room and get five people to jump with you.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n161",
+   "type": "strangers",
+   "keyword": "FASHION",
+   "text": "Swap one item of clothing with someone for the rest of the hour.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n181",
+   "type": "strangers",
+   "keyword": "RPS",
+   "text": "Win a best-of-five rock paper scissors against someone.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n182",
+   "type": "strangers",
+   "keyword": "TOURNAMENT",
+   "text": "Run a rock paper scissors tournament with four players.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n183",
+   "type": "strangers",
+   "keyword": "THUMB WAR",
+   "text": "Win a thumb war.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n184",
+   "type": "strangers",
+   "keyword": "ARM WRESTLE",
+   "text": "Win an arm-wrestling match (or lose bravely to someone stronger).",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n185",
+   "type": "strangers",
+   "keyword": "STARE",
+   "text": "Win a staring contest.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n186",
+   "type": "strangers",
+   "keyword": "COIN",
+   "text": "Find someone who calls three coin flips in a row correctly. If they miss one, find a new person.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n187",
+   "type": "strangers",
+   "keyword": "CHARADES",
+   "text": "Get someone to guess a movie through charades in under a minute.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n206",
+   "type": "strangers",
+   "keyword": "NAME IT",
+   "text": "Name the song that's playing within 3 seconds of it starting, three times.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n214",
+   "type": "strangers",
+   "keyword": "SING-ALONG",
+   "text": "Start a song that at least five people sing along to.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n217",
+   "type": "strangers",
+   "keyword": "HYPE",
+   "text": "Hype up someone you know to a stranger for 30 seconds.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n224",
+   "type": "strangers",
+   "keyword": "OUTFITS",
+   "text": "Compliment five people's outfits, each in a different way.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n226",
+   "type": "strangers",
+   "keyword": "HIGHLIGHT",
+   "text": "Ask someone about the best thing that happened to them this year.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n233",
+   "type": "strangers",
+   "keyword": "PROPOSAL",
+   "text": "Propose to someone, or get someone to propose to you.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n234",
+   "type": "strangers",
+   "keyword": "TRUE LOVE",
+   "text": "Walk up to someone and tell them: \"You are the love of my life.\"",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n235",
+   "type": "strangers",
+   "keyword": "GIDDY UP",
+   "text": "Give someone a piggyback ride.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n236",
+   "type": "strangers",
+   "keyword": "BAD LINE",
+   "text": "Try your worst pick-up line on someone.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n237",
+   "type": "strangers",
+   "keyword": "CRAZY SLOW",
+   "text": "Dance like crazy to a slow song.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n238",
+   "type": "strangers",
+   "keyword": "TWIRL X3",
+   "text": "Dance with someone and twirl them three times in a row.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c051",
+   "type": "drinks",
+   "keyword": "CHEERS",
+   "text": "Clink glasses with ten different people.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c052",
+   "type": "drinks",
+   "keyword": "BARTENDER",
+   "text": "Mix a drink for someone and give it a name.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c054",
+   "type": "drinks",
+   "keyword": "CHUG RACE",
+   "text": "Race someone to finish a full drink (not water). You have to win, otherwise race again.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c055",
+   "type": "drinks",
+   "keyword": "TOAST TWIN",
+   "text": "Make someone else give a toast and drink to it together.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "c057",
+   "type": "drinks",
+   "keyword": "NEVER EVER",
+   "text": "Play Never Have I Ever with two strangers. Everyone asks one question.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "c059",
+   "type": "drinks",
+   "keyword": "BLIND TASTE",
+   "text": "Guess a drink blindfolded that someone hands you.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n111",
+   "type": "drinks",
+   "keyword": "GARNISH",
+   "text": "Decorate someone's drink with something unexpected.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n114",
+   "type": "drinks",
+   "keyword": "LINKED ARMS",
+   "text": "Drink with arms linked with someone you met tonight.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n117",
+   "type": "drinks",
+   "keyword": "GUESS DRINK",
+   "text": "Guess what's in someone's glass in three tries.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n121",
+   "type": "drinks",
+   "keyword": "HOUSE DRINK",
+   "text": "Invent a party cocktail with the host and name it after them.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n230",
+   "type": "drinks",
+   "keyword": "SHOUT-OUT",
+   "text": "Give a toast to someone other than the host.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n163",
+   "type": "undercover",
+   "keyword": "BANANA",
+   "text": "Get someone to say \"banana\" without asking for it directly.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n164",
+   "type": "undercover",
+   "keyword": "PINEAPPLE",
+   "text": "Use the word \"pineapple\" in three different conversations without anyone noticing.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n165",
+   "type": "undercover",
+   "keyword": "YES MAN",
+   "text": "Agree with everything someone says for five minutes.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n166",
+   "type": "undercover",
+   "keyword": "?",
+   "text": "Answer only with questions for three minutes. Nobody may notice.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n167",
+   "type": "undercover",
+   "keyword": "LYRIC",
+   "text": "Slip a line from a song into a conversation without anyone noticing.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n168",
+   "type": "undercover",
+   "keyword": "BREAKFAST",
+   "text": "Find out what three people had for breakfast without asking about food.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n170",
+   "type": "undercover",
+   "keyword": "YAWN",
+   "text": "Make someone yawn by yawning first.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n171",
+   "type": "undercover",
+   "keyword": "BACKGROUND",
+   "text": "Sneak into the background of three photos other people are taking.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n173",
+   "type": "undercover",
+   "keyword": "EARWORM",
+   "text": "Hum a song until someone else starts humming it too.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n176",
+   "type": "undercover",
+   "keyword": "RHYMES",
+   "text": "Talk only in rhymes for one minute without anyone commenting.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n177",
+   "type": "undercover",
+   "keyword": "SEAT SWAP",
+   "text": "Get someone to move seats without asking them to.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n179",
+   "type": "undercover",
+   "keyword": "FAKE FACT",
+   "text": "Convince someone of a harmless made-up fact, then reveal it after one minute.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n180",
+   "type": "undercover",
+   "keyword": "THE NOSE",
+   "text": "Get three people to touch their nose without asking them to.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "c042",
+   "type": "house",
+   "keyword": "PYRAMID",
+   "text": "Build a three-person pyramid (or a safe attempt) and get a photo of it.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n091",
+   "type": "house",
+   "keyword": "LIMBO",
+   "text": "Run a limbo round with at least four players.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n141",
+   "type": "house",
+   "keyword": "CONGA LEAD",
+   "text": "Lead a conga line through every room of the party.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n146",
+   "type": "house",
+   "keyword": "AUTOGRAPH",
+   "text": "Get five people to sign a napkin (or anything else) for you like you're their biggest fan.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n169",
+   "type": "house",
+   "keyword": "PLANT",
+   "text": "Put an object somewhere strange, like a spoon in a plant. Nobody may notice it for 30 minutes.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n172",
+   "type": "house",
+   "keyword": "NAME DROP",
+   "text": "Mention the host's name in five different conversations.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n193",
+   "type": "house",
+   "keyword": "BOTTLE FLIP",
+   "text": "Land a bottle flip.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n194",
+   "type": "house",
+   "keyword": "CUP SHOT",
+   "text": "Throw a paper ball into a cup from three metres away.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n199",
+   "type": "house",
+   "keyword": "NAPKIN DRAW",
+   "text": "Draw something on a napkin and get it guessed in 30 seconds.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n222",
+   "type": "house",
+   "keyword": "NICE NOTE",
+   "text": "Leave a kind anonymous note for someone to find.",
+   "stars": 1,
+   "needsPhone": false
+  },
+  {
+   "id": "n239",
+   "type": "house",
+   "keyword": "KITCHEN",
+   "text": "Find the strangest thing in the kitchen and get three people to guess what it's for.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n241",
+   "type": "house",
+   "keyword": "HOST STORY",
+   "text": "Get the host to tell you a funny story about another guest.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n243",
+   "type": "house",
+   "keyword": "BUTLER",
+   "text": "Open the door for the next guest and welcome them like a butler.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n244",
+   "type": "house",
+   "keyword": "GUESTBOOK",
+   "text": "Get five guests to write a thank-you on one note for the host.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n246",
+   "type": "house",
+   "keyword": "BOARD GAME",
+   "text": "Win a round of any game the host owns.",
+   "stars": 2,
+   "needsPhone": false
+  }
+ ]
+}

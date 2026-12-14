@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 interface IconProps {
@@ -35,12 +36,18 @@ export function GearIcon({ color, size = 22 }: IconProps) {
 export const BackIcon = (p: IconProps) => <Icon {...p} strokeWidth={2.5} d={['M15 18l-6-6 6-6']} />;
 export const CheckIcon = (p: IconProps) => <Icon {...p} strokeWidth={p.strokeWidth ?? 3} d={['M5 12l5 5L20 7']} />;
 export const ScanIcon = (p: IconProps) => (
-  <Icon {...p} strokeWidth={2.5} d={['M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10']} />
+  <Icon
+    {...p}
+    strokeWidth={2.5}
+    d={['M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10']}
+  />
 );
 export const ShareIcon = (p: IconProps) => (
   <Icon {...p} strokeWidth={2.5} d={['M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13']} />
 );
-export const ClockIcon = (p: IconProps) => <Icon {...p} strokeWidth={2.5} d={['M12 9v4l2 2M9 2h6', 'M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0z']} />;
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p} strokeWidth={2.5} d={['M12 9v4l2 2M9 2h6', 'M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0z']} />
+);
 
 export function KeyIcon({ color, size = 20 }: IconProps) {
   return (
@@ -68,5 +75,20 @@ export function QrIcon({ color, size = 20 }: IconProps) {
       <Rect x={3} y={14} width={7} height={7} rx={1.5} stroke={color} strokeWidth={2} {...base} />
       <Path d="M14 14h3v3M21 14v.01M14 21h7v-4M17 21v.01" stroke={color} strokeWidth={2} {...base} />
     </Svg>
+  );
+}
+
+const STAR = 'M12 2.6l2.85 5.95 6.55.85-4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2-6.5-4.8-4.55 6.55-.85z';
+
+/** Difficulty as 1 to 3 filled stars out of 3. */
+export function Stars({ n, size = 12, on, off, gap = 2 }: { n: number; size?: number; on: string; off: string; gap?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', gap }} accessible accessibilityLabel={`Difficulty ${n} of 3`}>
+      {[1, 2, 3].map((i) => (
+        <Svg key={i} width={size} height={size} viewBox="0 0 24 24">
+          <Path d={STAR} fill={i <= n ? on : off} stroke={i <= n ? on : off} strokeWidth={1.5} strokeLinejoin="round" />
+        </Svg>
+      ))}
+    </View>
   );
 }

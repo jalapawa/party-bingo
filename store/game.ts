@@ -102,7 +102,8 @@ export const useGame = create<GameState>()(
         completeCell: (index, witnessPin, now) => {
           const g = get().game;
           const cells = g && complete(g.cells, index, witnessPin, now);
-          if (cells) update({ cells });
+          // Finishing a challenge ends the cooldown, so the next square can be flipped at once.
+          if (cells) update({ cells, cooldownEnd: 0 });
         },
         useJoker: (index, n, now) => {
           const g = get().game;
@@ -127,7 +128,8 @@ export const useGame = create<GameState>()(
       name: 'partybingo-game',
       storage: createJSONStorage(() => AsyncStorage),
       // Version 2: the PIN lock went away, lines are remembered by name, jokers arrived.
-      version: 2,
+      // Version 3: challenge list v2. A game from an older list can't be rebuilt, so it is dropped.
+      version: 3,
       migrate: (saved, version) => {
         const s = saved as { game: (Game & { linesSeen?: number; wrongTries?: number; lockUntil?: number }) | null };
         if (version < 2 && s.game) {
@@ -138,6 +140,7 @@ export const useGame = create<GameState>()(
             jokersUsed: 0,
           };
         }
+        if (version < 3 && s.game && s.game.config.deckVersion !== deck.version) s.game = null;
         return s as unknown as GameState;
       },
       partialize: (s) => ({ game: s.game }),

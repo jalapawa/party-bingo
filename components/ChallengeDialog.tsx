@@ -11,6 +11,7 @@ import type { Challenge, GameConfig } from '../engine/types';
 import { checkWitnessPin, checkWitnessQr } from '../engine/witness';
 import { colors, fonts } from '../theme';
 import { buzz } from './haptics';
+import { Stars } from './icons';
 import { Scanner, SCANNER_AVAILABLE } from './Scanner';
 import { playSound } from './sounds';
 import { Button, Dialog, Muted, styles as ui } from './ui';
@@ -55,16 +56,15 @@ export function ChallengeDialog(props: Props) {
             <View style={{ height: 28, paddingHorizontal: 12, borderRadius: 14, backgroundColor: color, justifyContent: 'center' }}>
               <Text style={{ fontFamily: fonts.display, fontSize: 13, color: colors.cardInk }}>{type?.label}</Text>
             </View>
-            <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: '#6B6790' }}>#{cell!.n}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Stars n={challenge!.stars} size={20} on={colors.goldOnCard} off={colors.cardLine} />
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: 18, color: '#6B6790' }}>#{cell!.n}</Text>
+            </View>
           </View>
-          <Text style={{ fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 38, color: colors.cardInk }}>
-            {challenge!.keyword}
-          </Text>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 38, color: colors.cardInk }}>{challenge!.keyword}</Text>
           <Text style={{ fontFamily: fonts.body, fontSize: 18, lineHeight: 26, color: colors.cardInk }}>{challenge!.text}</Text>
           <Text style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.cardMuted }}>
-            {cell!.state === 'open'
-              ? 'Someone who saw you do it confirms with their PIN or QR.'
-              : 'Completed.'}
+            {cell!.state === 'open' ? 'Someone who saw you do it confirms with their PIN or QR.' : 'Completed.'}
           </Text>
           {props.firstLook ? (
             <Button title="Got it" height={52} style={{ marginTop: 4 }} onPress={close} />
