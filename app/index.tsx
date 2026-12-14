@@ -46,7 +46,6 @@ export default function SetupScreen() {
   const tooFew = pool < squares;
   const counts = Object.fromEntries(deck.types.map((t) => [t.id, deck.challenges.filter((c) => c.type === t.id).length]));
   const optional = deck.types.filter((t) => !t.alwaysOn);
-  const always = deck.types.filter((t) => t.alwaysOn);
 
   // A random challenge of the type, different from the one shown last when there is a choice.
   const showExample = (typeId: string) => {
@@ -97,20 +96,7 @@ export default function SetupScreen() {
       )}
 
       <View style={{ gap: 10 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <Label>Challenge types</Label>
-          <Muted style={{ fontSize: 12 }}>tap to include · hold for an example</Muted>
-        </View>
-        <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted }}>
-          Always in:{' '}
-          {always.map((t, i) => (
-            <Text key={t.id}>
-              {i > 0 ? ' and ' : ''}
-              <Text style={{ fontFamily: fonts.bodySemi, color: t.color }}>{t.label}</Text>
-            </Text>
-          ))}{' '}
-          ({always.reduce((n, t) => n + counts[t.id], 0)} challenges)
-        </Text>
+        <Label>Challenge types</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {optional.map((t) => {
             const active = on.includes(t.id);
