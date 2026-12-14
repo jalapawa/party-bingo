@@ -1,0 +1,240 @@
+// Screen 1: set up a game. Pick challenge types, board size, open limit and cooldown.
+
+import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+
+import { GearIcon, CheckIcon, ScanIcon } from '../components/icons';
+import { Logo } from '../components/Logo';
+import { buzz } from '../components/haptics';
+import { playSound } from '../components/sounds';
+import { Button, ConfirmDialog, IconButton, Label, Muted, Panel, Screen, Slider, styles as ui } from '../components/ui';
+import { deck } from '../content/deck';
+import { maskForTypes, poolSize } from '../engine/deck';
+import { extractCode } from '../engine/gameCode';
+import type { BoardSize } from '../engine/types';
+import { useGame } from '../store/game';
+import { typesOn, useSettings } from '../store/settings';
+import { colors, fonts, glow } from '../theme';
+
+const SIZES: BoardSize[] = [3, 4, 5];
+const NO_LIMIT_STOP = 6;
+
+export default function SetupScreen() {
+  const router = useRouter();
+  const s = useSettings();
+  const game = useGame((g) => g.game);
+  const createGame = useGame((g) => g.createGame);
+  const [confirmNew, setConfirmNew] = useState(false);
+
+  // The website is opened from a QR link like …/party-bingo/#g=7K2F-QX9M-4T: go straight to joining.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const { hash } = window.location;
+    if (!/g=/.test(hash)) return;
+    const code = extractCode(hash);
+    window.history.replaceState(null, '', window.location.pathname);
+    router.replace({ pathname: '/join', params: { code, from: 'link' } });
+  }, [router]);
+
+  const on = typesOn(s.typesOff);
+  const mask = maskForTypes(deck, on);
+  const pool = poolSize(deck, mask);
+  const squares = s.size * s.size;
+  const tooFew = pool < squares;
+  const counts = Object.fromEntries(deck.types.map((t) => [t.id, deck.challenges.filter((c) => c.type === t.id).length]));
+
+  const create = () => {
+    setConfirmNew(false);
+    createGame({ size: s.size, openLimit: s.openLimit, cooldownMin: s.cooldownMin, typeMask: mask });
+    playSound('lock');
+    buzz('success');
+    router.push('/created');
+  };
+
+  const continueGame = () => router.push(game?.phase === 'playing' ? '/board' : '/numbers');
+
+  return (
+    <Screen scroll>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <Logo />
+        <IconButton label="App settings" onPress={() => router.push('/settings')}>
+          <GearIcon color={colors.muted} />
+        </IconButton>
+      </View>
+
+      {game && (
+        <Pressable
+          onPress={continueGame}
+          accessibilityRole="button"
+          accessibilityLabel={`Continue your game ${game.code}`}
+          style={({ pressed }) => [
+            ui.panel,
+            { borderColor: colors.ice, flexDirection: 'row', alignItems: 'center', gap: 12, boxShadow: glow(colors.ice, 16, '33') },
+            pressed && ui.pressed,
+          ]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.ink }}>Continue your game</Text>
+            <Muted>
+              {game.code} · {game.phase === 'playing' ? 'playing' : 'picking numbers'}
+            </Muted>
+          </View>
+          <Text style={{ fontFamily: fonts.displayBold, fontSize: 22, color: colors.ice }}>›</Text>
+        </Pressable>
+      )}
+
+      <View style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <Label>Challenge types</Label>
+          <Muted style={{ fontSize: 12 }}>tap to include</Muted>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {deck.types.map((t) => {
+            const active = on.includes(t.id);
+            return (
+              <Pressable
+                key={t.id}
+                onPress={() => {
+                  buzz('select');
+                  s.toggleType(t.id);
+                }}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: active }}
+                accessibilityLabel={`${t.label}, ${counts[t.id]} challenges`}
+                style={({ pressed }) => [
+                  {
+                    width: '47%',
+                    flexGrow: 1,
+                    height: 60,
+                    borderRadius: 18,
+                    borderWidth: 2,
+                    borderColor: active ? t.color : colors.line,
+                    backgroundColor: colors.surface,
+                    boxShadow: active ? glow(t.color, 14, '40') : undefined,
+                    opacity: active ? 1 : 0.55,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                    paddingHorizontal: 12,
+                  },
+                  pressed && ui.pressed,
+                ]}
+              >
+                <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: t.color }} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontFamily: fonts.display, fontSize: 15, lineHeight: 19, color: colors.ink }} numberOfLines={1}>
+                    {t.label}
+                  </Text>
+                  <Text style={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}>{counts[t.id]} challenges</Text>
+                </View>
+                {active && <CheckIcon color={t.color} size={18} />}
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={{ gap: 10 }}>
+        <Label>Board size</Label>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {SIZES.map((n) => {
+            const active = n === s.size;
+            return (
+              <Pressable
+                key={n}
+                onPress={() => {
+                  buzz('select');
+                  s.setSize(n);
+                }}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${n} by ${n}`}
+                style={({ pressed }) => [
+                  {
+                    flex: 1,
+                    height: 48,
+                    borderRadius: 14,
+                    borderWidth: active ? 2 : 1,
+                    borderColor: active ? colors.ice : colors.line,
+                    backgroundColor: active ? colors.raised : colors.surface,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  },
+                  pressed && ui.pressed,
+                ]}
+              >
+                <Text style={{ fontFamily: fonts.display, fontSize: 18, color: active ? colors.ink : colors.muted }}>
+                  {n}×{n}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <Panel style={{ gap: 12 }}>
+        <SliderRow label="Open at once" valueText={s.openLimit === 0 ? 'No limit' : String(s.openLimit)}>
+          {/* The last stop (6) means no limit, stored as 0. */}
+          <Slider
+            label="Open at once"
+            value={s.openLimit === 0 ? NO_LIMIT_STOP : s.openLimit}
+            min={1}
+            max={NO_LIMIT_STOP}
+            onChange={(v) => s.setOpenLimit(v === NO_LIMIT_STOP ? 0 : v)}
+          />
+        </SliderRow>
+        <SliderRow label="Cooldown between flips" valueText={s.cooldownMin === 0 ? 'Off' : `${s.cooldownMin} min`}>
+          <Slider label="Cooldown between flips, minutes" value={s.cooldownMin} min={0} max={15} onChange={s.setCooldownMin} />
+        </SliderRow>
+      </Panel>
+
+      <View style={{ marginTop: 'auto', gap: 10 }}>
+        {/* Only shown when the game can't be created, to say why. */}
+        {(tooFew || on.length === 0) && (
+          <Muted style={{ textAlign: 'center', color: colors.amber }}>
+            {on.length === 0 ? 'Turn on at least one challenge type.' : `Need at least ${squares} challenges. Turn on another type.`}
+          </Muted>
+        )}
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button
+            title="Join"
+            kind="outline"
+            height={60}
+            style={{ width: 112 }}
+            icon={<ScanIcon color={colors.ice} />}
+            onPress={() => router.push('/join')}
+          />
+          <Button
+            title="Create game"
+            height={60}
+            style={{ flex: 1 }}
+            disabled={tooFew || on.length === 0}
+            onPress={() => (game ? setConfirmNew(true) : create())}
+          />
+        </View>
+      </View>
+
+      <ConfirmDialog
+        visible={confirmNew}
+        title="Start a new game?"
+        body={`Your current game (${game?.code ?? ''}) and its board will be gone from this phone.`}
+        confirmLabel="New game"
+        onConfirm={create}
+        onCancel={() => setConfirmNew(false)}
+      />
+    </Screen>
+  );
+}
+
+function SliderRow({ label, valueText, children }: { label: string; valueText: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.ink }}>{label}</Text>
+        <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, color: colors.pink }}>{valueText}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}

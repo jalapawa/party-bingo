@@ -1,0 +1,99 @@
+# Builds a standalone Android APK.
+# - Push a tag like v0.1.0  -> builds, then creates a GitHub release with the APK attached.
+# - "Run workflow" button   -> builds and keeps the APK as a downloadable artifact (no release).
+name: Android release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to create the release
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # comes with the Android SDK preinstalled
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java 17 (what React Native's Gradle build expects)
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          # No Gradle cache here: android/ doesn't exist until prebuild runs,
+          # so setup-java finds no Gradle files to key a cache on and fails.
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run engine and challenge tests
+        run: npm test
+
+      - name: Stamp the version
+        # versionName comes from the tag (v0.3.1 -> 0.3.1); versionCode must always go up
+        # so phones accept the new APK as an update, so it uses the run number.
+        run: |
+          node -e '
+            const fs = require("fs");
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            const tag = process.env.GITHUB_REF_NAME;
+            if (/^v\d/.test(tag)) app.expo.version = tag.slice(1);
+            app.expo.android = { ...app.expo.android, versionCode: Number(process.env.GITHUB_RUN_NUMBER) };
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2));
+            console.log("version", app.expo.version, "code", app.expo.android.versionCode);
+          '
+
+      - name: Generate the native Android project
+        run: npx expo prebuild --platform android --no-install
+
+      # Caches Gradle's downloads between runs. GitHub only shares caches from
+      # main with other runs (a tag run can't read another tag's cache), so a
+      # manual run on main is what warms it up for later releases.
+      - name: Set up Gradle with caching
+        uses: gradle/actions/setup-gradle@v5
+
+      # Only arm64-v8a: what every phone from the last ~8 years runs. By default
+      # React Native compiles its native C++ four times (also for old 32-bit
+      # phones and x86 emulators), which is most of the build time.
+      - name: Build the release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --build-cache -PreactNativeArchitectures=arm64-v8a
+
+      - name: Name the APK
+        id: apk
+        run: |
+          VERSION=$(node -p 'require("./app.json").expo.version')
+          OUT="party-bingo-${VERSION}.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the APK as a workflow artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.apk.outputs.file }}
+          path: ${{ steps.apk.outputs.file }}
+          retention-days: 14
+
+      - name: Create the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.file }}" \
+            --title "Party Bingo $GITHUB_REF_NAME" \
+            --generate-notes

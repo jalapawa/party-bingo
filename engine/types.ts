@@ -1,0 +1,45 @@
+/** A random number source in [0, 1), like Math.random. */
+export type Rng = () => number;
+
+export interface ChallengeType {
+  /** Permanent id, also its bit position in a game code (by order in the file). */
+  id: string;
+  label: string;
+  color: string;
+}
+
+export interface Challenge {
+  /** Permanent id such as c052. Never reused once a challenge is removed. */
+  id: string;
+  type: string;
+  /** Short word shown on the flipped square (at most 11 characters). */
+  keyword: string;
+  /** The full challenge, shown on the card. */
+  text: string;
+  needsPhone: boolean;
+}
+
+export interface Deck {
+  /** Goes into every game code, so everyone in a game plays from the same list. */
+  version: number;
+  language: string;
+  types: ChallengeType[];
+  challenges: Challenge[];
+}
+
+export type BoardSize = 3 | 4 | 5;
+
+/** Everything a game code carries. Numbers and PINs are chosen on each phone. */
+export interface GameConfig {
+  deckVersion: number;
+  language: 'en';
+  size: BoardSize;
+  /** How many challenges may be open (flipped, not yet done) at once. 0 = no limit. */
+  openLimit: number;
+  /** Minutes to wait after a flip before the next one. 0 = no cooldown. */
+  cooldownMin: number;
+  /** One bit per challenge type, in the order of the deck file. */
+  typeMask: number;
+  /** 20-bit shuffle seed. */
+  seed: number;
+}
