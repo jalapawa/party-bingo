@@ -21,7 +21,7 @@ One codebase builds the Android app and a website (GitHub Pages), so friends wit
 | Seeded shuffle of the challenge list (RankIt's mulberry32 + Fisher–Yates) | `engine/deck.ts`, `engine/random.ts`, `engine/shuffle.ts` |
 | Open limit, cooldown, bingo lines, jokers | `engine/board.ts` |
 | Witness PIN (valid when hash(game, PIN) % 50 = 0) and witness QR | `engine/witness.ts` |
-| Challenges (permanent ids, versioned) | `content/challenges.v2.en.json` |
+| Challenges (permanent ids, versioned) | `content/challenges.v3.en.json` |
 | Screens (expo-router) | `app/` |
 | Saved settings and the running game (zustand + AsyncStorage / browser storage) | `store/` |
 
@@ -42,4 +42,4 @@ npm run build:web  # website export into dist/
 ## Releases
 
 - **Website**: every push to `main` builds and publishes it with `.github/workflows/pages.yml`. One-time setup: Settings › Pages › Source: **GitHub Actions**.
-- **Android APK**: push a tag like `v0.1.0` (or run the "Android release" workflow by hand). Same workflow as RankIt.
+- **Android APK**: push a tag like `v0.1.0` (or run the "Android release" workflow by hand). Same workflow as RankIt. Each release also carries `party-bingo.apk`, which the website's Download app button links to (`releases/latest/download/party-bingo.apk`).

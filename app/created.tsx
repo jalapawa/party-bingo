@@ -37,7 +37,6 @@ export default function CreatedScreen() {
     <Screen scroll>
       <Header
         title={playing ? 'Invite players' : 'Game created'}
-        subtitle="Everyone scans this, then picks their own numbers"
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />
       <QrCode value={link} size={qrSize} label="QR code that opens this game" />

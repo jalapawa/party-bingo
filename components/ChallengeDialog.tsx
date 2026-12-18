@@ -31,6 +31,8 @@ interface Props {
   boardNumbers: number[];
   onClose: () => void;
   onConfirmed: (witnessPin: string) => void;
+  /** Draws a new PIN for this player (when a witness's PIN or QR turns out to be the same as theirs). */
+  onNewPin: () => void;
   /** Swaps the square to number n. Returns false if that isn't allowed. */
   onJoker: (n: number) => boolean;
 }
@@ -63,9 +65,9 @@ export function ChallengeDialog(props: Props) {
           </View>
           <Text style={{ fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 38, color: colors.cardInk }}>{challenge!.keyword}</Text>
           <Text style={{ fontFamily: fonts.body, fontSize: 18, lineHeight: 26, color: colors.cardInk }}>{challenge!.text}</Text>
-          <Text style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.cardMuted }}>
-            {cell!.state === 'open' ? 'Someone who saw you do it confirms with their PIN or QR.' : 'Completed.'}
-          </Text>
+          {cell!.state !== 'open' && (
+            <Text style={{ fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.cardMuted }}>Completed.</Text>
+          )}
           {props.firstLook ? (
             <Button title="Got it" height={52} style={{ marginTop: 4 }} onPress={close} />
           ) : (
@@ -170,6 +172,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'];
 function PinPad(props: Props) {
   const [pin, setPin] = useState('');
   const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
+  const [ownHit, setOwnHit] = useState(false);
 
   const press = (k: string) => {
     if (!k) return;
@@ -177,12 +180,14 @@ function PinPad(props: Props) {
     if (k === '⌫') {
       setPin(pin.slice(0, -1));
       setMsg(null);
+      setOwnHit(false);
       return;
     }
     const next = (pin + k).slice(0, 4);
     if (next.length < 4) {
       setPin(next);
       setMsg(null);
+      setOwnHit(false);
       return;
     }
     setPin('');
@@ -195,6 +200,7 @@ function PinPad(props: Props) {
     buzz('impact');
     if (result === 'own') {
       setMsg({ text: "That's your own PIN. A witness has to type theirs.", bad: true });
+      setOwnHit(true);
       return;
     }
     setMsg({ text: 'Not a valid PIN for this game. Try again.', bad: true });
@@ -236,6 +242,15 @@ function PinPad(props: Props) {
       >
         {msg?.text ?? ''}
       </Text>
+      {ownHit && (
+        <NewPinOffer
+          onNewPin={() => {
+            props.onNewPin();
+            setOwnHit(false);
+            setMsg({ text: 'You have a new PIN. Ask the witness to type theirs again.', bad: false });
+          }}
+        />
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {KEYS.map((k, i) => (
           <Pressable
@@ -270,6 +285,7 @@ function PinPad(props: Props) {
 
 function ScanTab(props: Props) {
   const [msg, setMsg] = useState<string | null>(null);
+  const [ownHit, setOwnHit] = useState(false);
   const onScan = (data: string) => {
     const r = checkWitnessQr(props.config, data, props.ownPin);
     if (r.ok) {
@@ -278,6 +294,7 @@ function ScanTab(props: Props) {
     }
     playSound('wrong');
     buzz('impact');
+    setOwnHit(r.reason === 'own');
     setMsg(
       {
         notWitness: "That isn't a witness code. Ask them to open My PIN.",
@@ -293,7 +310,40 @@ function ScanTab(props: Props) {
       </Text>
       <Scanner onScan={onScan} height={230} hint="Point at the witness's QR" />
       {msg && <Text style={{ textAlign: 'center', fontFamily: fonts.bodySemi, fontSize: 13, color: colors.red }}>{msg}</Text>}
+      {ownHit && (
+        <NewPinOffer
+          onNewPin={() => {
+            props.onNewPin();
+            setOwnHit(false);
+            setMsg(null);
+          }}
+        />
+      )}
     </>
+  );
+}
+
+/**
+ * Shown when a witness's PIN or QR is the same as the player's own. If a real witness typed it,
+ * two players drew the same PIN by chance: a new PIN for this player lets the witness's one count.
+ */
+function NewPinOffer({ onNewPin }: { onNewPin: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Text style={{ flex: 1, fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.soft }}>
+        Did a witness use their own PIN? Then you two drew the same one.
+      </Text>
+      <Button
+        title="Get a new PIN"
+        kind="quiet"
+        height={40}
+        style={{ paddingHorizontal: 14 }}
+        onPress={() => {
+          buzz('success');
+          onNewPin();
+        }}
+      />
+    </View>
   );
 }
 

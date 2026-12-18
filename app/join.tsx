@@ -13,7 +13,7 @@ import { Scanner, SCANNER_AVAILABLE } from '../components/Scanner';
 import { playSound } from '../components/sounds';
 import { Button, ConfirmDialog, Header, Muted, Panel, Screen } from '../components/ui';
 import { deck } from '../content/deck';
-import { poolSize, typesInMask } from '../engine/deck';
+import { optionalTypesInMask, poolSize } from '../engine/deck';
 import { decodeGameCode, type DecodeResult } from '../engine/gameCode';
 import { useGame } from '../store/game';
 import { colors, fonts } from '../theme';
@@ -154,10 +154,10 @@ export default function JoinScreen() {
             {found.config.size}×{found.config.size} board · {rulesText(found.config)}
           </Text>
           <Muted>
-            {typesInMask(deck, found.config.typeMask)
-              .map((id) => typeById[id].label)
-              .join(', ')}{' '}
-            · {poolSize(deck, found.config.typeMask)} challenges
+            {optionalTypesInMask(deck, found.config.typeMask)
+              .map((id) => `${typeById[id].label} · `)
+              .join('')}
+            {poolSize(deck, found.config.typeMask)} challenges
           </Muted>
         </Panel>
       ) : (

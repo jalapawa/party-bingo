@@ -1,5 +1,6 @@
 # Builds a standalone Android APK.
-# - Push a tag like v0.1.0  -> builds, then creates a GitHub release with the APK attached.
+# - Push a tag like v0.1.0  -> builds, then creates a GitHub release with the APK attached
+#   (twice: party-bingo-0.1.0.apk, and party-bingo.apk for the website's download link).
 # - "Run workflow" button   -> builds and keeps the APK as a downloadable artifact (no release).
 name: Android release
 
@@ -80,6 +81,9 @@ jobs:
           VERSION=$(node -p 'require("./app.json").expo.version')
           OUT="party-bingo-${VERSION}.apk"
           mv android/app/build/outputs/apk/release/app-release.apk "$OUT"
+          # The same file under a name that never changes, so the website's
+          # Download app button can always link to releases/latest/download/party-bingo.apk.
+          cp "$OUT" party-bingo.apk
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
 
       - name: Keep the APK as a workflow artifact
@@ -94,6 +98,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.file }}" \
+          gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.file }}" party-bingo.apk \
             --title "Party Bingo $GITHUB_REF_NAME" \
             --generate-notes

@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "language": "en",
  "types": [
   {
@@ -403,7 +403,7 @@
    "id": "c050",
    "type": "strangers",
    "keyword": "HANDSHAKE",
-   "text": "Invent a secret handshake with someone and teach it to a third person.",
+   "text": "Create a secret handshake with a stranger.",
    "stars": 1,
    "needsPhone": false
   },
@@ -459,7 +459,7 @@
    "id": "n125",
    "type": "strangers",
    "keyword": "DANCE-OFF",
-   "text": "Challenge someone to a dance-off and let the crowd pick the winner.",
+   "text": "Start a dance battle in the middle of the dance floor.",
    "stars": 3,
    "needsPhone": false
   },
@@ -642,8 +642,8 @@
   {
    "id": "n161",
    "type": "strangers",
-   "keyword": "FASHION",
-   "text": "Swap one item of clothing with someone for the rest of the hour.",
+   "keyword": "SHIRT SWAP",
+   "text": "Swap shirts with someone.",
    "stars": 3,
    "needsPhone": false
   },
@@ -675,7 +675,7 @@
    "id": "n184",
    "type": "strangers",
    "keyword": "ARM WRESTLE",
-   "text": "Win an arm-wrestling match (or lose bravely to someone stronger).",
+   "text": "Arm wrestle the person with the biggest arms you can find. You don't need to win.",
    "stars": 2,
    "needsPhone": false
   },
@@ -944,14 +944,6 @@
    "needsPhone": false
   },
   {
-   "id": "n173",
-   "type": "undercover",
-   "keyword": "EARWORM",
-   "text": "Hum a song until someone else starts humming it too.",
-   "stars": 3,
-   "needsPhone": false
-  },
-  {
    "id": "n176",
    "type": "undercover",
    "keyword": "RHYMES",
@@ -995,7 +987,7 @@
    "id": "n091",
    "type": "house",
    "keyword": "LIMBO",
-   "text": "Run a limbo round with at least four players.",
+   "text": "Host a limbo competition with at least four players.",
    "stars": 2,
    "needsPhone": false
   },
@@ -1100,6 +1092,158 @@
    "type": "house",
    "keyword": "BOARD GAME",
    "text": "Win a round of any game the host owns.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n247",
+   "type": "strangers",
+   "keyword": "BABY NEWS",
+   "text": "Announce in a crowd that your sister is pregnant and you're about to be a father.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n248",
+   "type": "social",
+   "keyword": "WYD",
+   "text": "Text your most recent ex \"wyd tonight?\"",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n249",
+   "type": "strangers",
+   "keyword": "TWERK GUY",
+   "text": "Get a man to twerk.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n250",
+   "type": "strangers",
+   "keyword": "NO WORDS",
+   "text": "Get a stranger's number without talking.",
+   "stars": 3,
+   "needsPhone": true
+  },
+  {
+   "id": "n251",
+   "type": "strangers",
+   "keyword": "SPANKED",
+   "text": "Let someone give you a playful spank.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n252",
+   "type": "social",
+   "keyword": "STORY TIME",
+   "text": "Put someone on your Instagram story.",
+   "stars": 1,
+   "needsPhone": true
+  },
+  {
+   "id": "n253",
+   "type": "social",
+   "keyword": "JAIL TEXT",
+   "text": "Text the most recent person in your phone \"I'm in jail, please help me.\"",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n254",
+   "type": "strangers",
+   "keyword": "BOTOX",
+   "text": "Scream \"Botox!\" at the top of your lungs in a big group of people.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n255",
+   "type": "social",
+   "keyword": "PROFILE PIC",
+   "text": "Set an embarrassing WhatsApp profile picture until the end of the night.",
+   "stars": 2,
+   "needsPhone": true
+  },
+  {
+   "id": "n256",
+   "type": "strangers",
+   "keyword": "SLAP",
+   "text": "Give someone a playful slap (only if they're up for it).",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n257",
+   "type": "strangers",
+   "keyword": "FLIRT ORDER",
+   "text": "Flirt with a stranger that another player picks.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n258",
+   "type": "house",
+   "keyword": "BODY SHOT",
+   "text": "Take a body shot.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n259",
+   "type": "undercover",
+   "keyword": "IMPRESSION",
+   "text": "Impersonate another person at the party.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n260",
+   "type": "drinks",
+   "keyword": "TITTY SHOT",
+   "text": "Get a titty shot.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n261",
+   "type": "strangers",
+   "keyword": "WALL TWERK",
+   "text": "Twerk on the wall.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n262",
+   "type": "drinks",
+   "keyword": "BALANCE",
+   "text": "Balance your drink on your head for a minute.",
+   "stars": 2,
+   "needsPhone": false
+  },
+  {
+   "id": "n263",
+   "type": "undercover",
+   "keyword": "TOURIST",
+   "text": "Act like you're from another country and convince 2 people.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n264",
+   "type": "strangers",
+   "keyword": "PASSPORTS",
+   "text": "Find 3 people of different nationalities that another player picks.",
+   "stars": 3,
+   "needsPhone": false
+  },
+  {
+   "id": "n265",
+   "type": "undercover",
+   "keyword": "OLD FRIEND",
+   "text": "Pretend you know a random person and convince them of it.",
    "stars": 2,
    "needsPhone": false
   }

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import deckJson from '../../content/challenges.v2.en.json';
+import deckJson from '../../content/challenges.v3.en.json';
 import {
   bingoLines,
   complete,
@@ -19,7 +19,7 @@ import {
   numbersReady,
   swapNumber,
 } from '../board';
-import { challengeFor, gamePool, maskForTypes, poolSize, typesInMask } from '../deck';
+import { challengeFor, gamePool, maskForTypes, optionalTypesInMask, poolSize, typesInMask } from '../deck';
 import { ALPHABET, decodeGameCode, encodeGameCode, extractCode, gameLink, MAX_SEED, normalizeCode } from '../gameCode';
 import { seededRng } from '../random';
 import type { Deck, GameConfig } from '../types';
@@ -59,6 +59,11 @@ describe('challenge file', () => {
     const always = deck.types.filter((t) => t.alwaysOn).map((t) => t.id);
     assert.ok(always.length > 0);
     assert.ok(poolSize(deck, maskForTypes(deck, always)) >= 25);
+  });
+
+  it('leaves the always-on types out of the optional types a game has on', () => {
+    assert.deepEqual(optionalTypesInMask(deck, maskForTypes(deck, ['social', 'strangers', 'undercover'])), ['social']);
+    assert.deepEqual(optionalTypesInMask(deck, maskForTypes(deck, ['strangers', 'undercover'])), []);
   });
 });
 

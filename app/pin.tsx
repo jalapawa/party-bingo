@@ -6,7 +6,7 @@ import { Pressable, Text } from 'react-native';
 
 import { buzz } from '../components/haptics';
 import { QrCode } from '../components/QrCode';
-import { Button, ConfirmDialog, Header, Muted, Panel, Screen } from '../components/ui';
+import { Header, Muted, Screen } from '../components/ui';
 import { witnessQrPayload } from '../engine/witness';
 import { useGame } from '../store/game';
 import { useHydrated } from '../store/useHydrated';
@@ -16,9 +16,7 @@ export default function PinScreen() {
   const router = useRouter();
   const hydrated = useHydrated();
   const game = useGame((g) => g.game);
-  const newPin = useGame((g) => g.newPin);
   const [showing, setShowing] = useState(false);
-  const [confirmNew, setConfirmNew] = useState(false);
   if (!hydrated) return null;
   if (!game) return <Redirect href="/" />;
 
@@ -66,25 +64,6 @@ export default function PinScreen() {
         </Text>
         <Muted style={{ fontSize: 12 }}>{showing ? 'Let go to hide it' : 'Hold to show your PIN'}</Muted>
       </Pressable>
-      <Panel style={{ marginTop: 'auto' }}>
-        <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.soft }}>
-          Your PIN is yours for this game. If a witness gets "that's your own PIN" on someone else's phone, two of you drew the
-          same one.
-        </Text>
-        <Button title="Get a new PIN" kind="quiet" height={44} style={{ alignSelf: 'flex-start', paddingHorizontal: 16 }} onPress={() => setConfirmNew(true)} />
-      </Panel>
-      <ConfirmDialog
-        visible={confirmNew}
-        title="Get a new PIN?"
-        body="Your old PIN stops being yours on this phone. Challenges you already confirmed stay confirmed."
-        confirmLabel="New PIN"
-        onConfirm={() => {
-          newPin();
-          setConfirmNew(false);
-          buzz('success');
-        }}
-        onCancel={() => setConfirmNew(false)}
-      />
     </Screen>
   );
 }

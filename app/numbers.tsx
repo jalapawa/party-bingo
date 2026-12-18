@@ -119,7 +119,7 @@ export default function NumbersScreen() {
       <Header title="Pick your numbers" onBack={() => router.replace('/')} backLabel="Back to the start" />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <Muted style={{ flex: 1 }}>
-          {total} different numbers from 1 to {max}.{short ? '' : " Each one hides a challenge you won't see until the game starts."}
+          Choose numbers 1–{max}
         </Muted>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 20, color: colors.ice }}>
           {filled} / {total}
