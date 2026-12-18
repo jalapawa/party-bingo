@@ -45,6 +45,9 @@ export const ScanIcon = (p: IconProps) => (
 export const ShareIcon = (p: IconProps) => (
   <Icon {...p} strokeWidth={2.5} d={['M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13']} />
 );
+export const DownloadIcon = (p: IconProps) => (
+  <Icon {...p} strokeWidth={2.5} d={['M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M8 11l4 4 4-4M12 3v12']} />
+);
 export const ClockIcon = (p: IconProps) => (
   <Icon {...p} strokeWidth={2.5} d={['M12 9v4l2 2M9 2h6', 'M20 13a8 8 0 1 1-16 0 8 8 0 0 1 16 0z']} />
 );

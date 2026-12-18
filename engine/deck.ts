@@ -8,6 +8,12 @@ export function typesInMask(deck: Deck, mask: number): string[] {
   return deck.types.filter((_, i) => mask & (1 << i)).map((t) => t.id);
 }
 
+/** The switched-on types a player could have turned off: the always-on ones go without saying. */
+export function optionalTypesInMask(deck: Deck, mask: number): string[] {
+  const always = new Set(deck.types.filter((t) => t.alwaysOn).map((t) => t.id));
+  return typesInMask(deck, mask).filter((id) => !always.has(id));
+}
+
 export function maskForTypes(deck: Deck, ids: readonly string[]): number {
   return deck.types.reduce((mask, t, i) => (ids.includes(t.id) ? mask | (1 << i) : mask), 0);
 }

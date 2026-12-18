@@ -129,7 +129,8 @@ export const useGame = create<GameState>()(
       storage: createJSONStorage(() => AsyncStorage),
       // Version 2: the PIN lock went away, lines are remembered by name, jokers arrived.
       // Version 3: challenge list v2. A game from an older list can't be rebuilt, so it is dropped.
-      version: 3,
+      // Version 4: challenge list v3, dropped the same way.
+      version: 4,
       migrate: (saved, version) => {
         const s = saved as { game: (Game & { linesSeen?: number; wrongTries?: number; lockUntil?: number }) | null };
         if (version < 2 && s.game) {
@@ -140,7 +141,7 @@ export const useGame = create<GameState>()(
             jokersUsed: 0,
           };
         }
-        if (version < 3 && s.game && s.game.config.deckVersion !== deck.version) s.game = null;
+        if (version < 4 && s.game && s.game.config.deckVersion !== deck.version) s.game = null;
         return s as unknown as GameState;
       },
       partialize: (s) => ({ game: s.game }),
