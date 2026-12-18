@@ -219,6 +219,7 @@ export default function BoardScreen() {
         challenge={sel ? challengeFor(pool, sel.n) : undefined}
         config={game.config}
         ownPin={game.pin}
+        onNewPin={store.newPin}
         firstLook={selected != null && selected === justFlipped}
         jokers={jokers}
         max={max}
