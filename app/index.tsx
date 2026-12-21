@@ -3,14 +3,14 @@
 
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
-import { GearIcon, CheckIcon, DownloadIcon, ScanIcon, Stars } from '../components/icons';
+import { DownloadAppButton } from '../components/DownloadAppButton';
+import { GearIcon, CheckIcon, ScanIcon, Stars } from '../components/icons';
 import { Logo } from '../components/Logo';
 import { buzz } from '../components/haptics';
 import { playSound } from '../components/sounds';
 import { Button, ConfirmDialog, Dialog, IconButton, Label, Muted, Panel, Screen, Slider, styles as ui } from '../components/ui';
-import { APK_URL, offerAndroidApp } from '../config';
 import { deck } from '../content/deck';
 import { maskForTypes, poolSize } from '../engine/deck';
 import { extractCode, SKIPS_RANGE, STAR_SQUARES_RANGE } from '../engine/gameCode';
@@ -239,17 +239,7 @@ export default function SetupScreen() {
             onPress={() => (game ? setConfirmNew(true) : create())}
           />
         </View>
-        {/* Website only: a link to the newest Android app from the GitHub releases. */}
-        {offerAndroidApp() && (
-          <Button
-            title="Download app"
-            kind="quiet"
-            height={48}
-            icon={<DownloadIcon color={colors.ink} size={18} />}
-            accessibilityLabel="Download the Android app"
-            onPress={() => Linking.openURL(APK_URL)}
-          />
-        )}
+        <DownloadAppButton />
       </View>
 
       <ExampleDialog challenge={example} onAnother={() => example && showExample(example.type)} onClose={() => setExample(null)} />
