@@ -13,7 +13,7 @@ import { buzz } from '../components/haptics';
 import { ClockIcon, KeyIcon, QrIcon } from '../components/icons';
 import { playSound } from '../components/sounds';
 import { StarDialog } from '../components/StarDialog';
-import { ConfirmDialog, Header, IconButton, Muted, Screen } from '../components/ui';
+import { Header, IconButton, Muted, Screen } from '../components/ui';
 import { formatMs, useNow } from '../components/useNow';
 import { deck } from '../content/deck';
 import {
@@ -49,7 +49,6 @@ export default function BoardScreen() {
   const [starAt, setStarAt] = useState<number | null>(null);
   // Shown above a challenge that just replaced a skipped one.
   const [news, setNews] = useState('');
-  const [confirmLeave, setConfirmLeave] = useState(false);
   const size = game?.config.size ?? 4;
   const cellSize = useCellSize(size, 240);
   const pool = useMemo(() => (game ? gamePool(deck, game.config) : []), [game?.code]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -230,12 +229,6 @@ export default function BoardScreen() {
         </View>
       )}
 
-      <Pressable onPress={() => setConfirmLeave(true)} accessibilityRole="button" hitSlop={8} style={{ marginTop: 'auto', alignSelf: 'center' }}>
-        <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.muted, textDecorationLine: 'underline' }}>
-          Leave this game
-        </Text>
-      </Pressable>
-
       {newLines.length > 0 && (
         <BingoBanner
           key={newKeys}
@@ -290,18 +283,6 @@ export default function BoardScreen() {
           setJustFlipped(starAt);
           setSelected(starAt);
         }}
-      />
-      <ConfirmDialog
-        visible={confirmLeave}
-        title="Leave this game?"
-        body="Your board and progress will be removed from this device. You can join again with the code, but you'd pick new numbers."
-        confirmLabel="Leave game"
-        onConfirm={() => {
-          setConfirmLeave(false);
-          store.leaveGame();
-          router.replace('/');
-        }}
-        onCancel={() => setConfirmLeave(false)}
       />
     </Screen>
   );

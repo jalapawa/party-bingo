@@ -45,4 +45,4 @@ npm run build:web  # website export into dist/
 ## Releases
 
 - **Website**: every push to `main` builds and publishes it with `.github/workflows/pages.yml`. One-time setup: Settings › Pages › Source: **GitHub Actions**.
-- **Android APK**: push a tag like `v0.1.0` (or run the "Android release" workflow by hand). Same workflow as RankIt. Each release also carries `party-bingo.apk`, which the website's Download app button links to (`releases/latest/download/party-bingo.apk`).
+- **Android APK**: push a tag like `v0.1.0` (or run the "Android release" workflow by hand). Same workflow as RankIt. Each release also carries `party-bingo.apk`, which the website's Download app buttons (invite and setup pages) link to (`releases/latest/download/party-bingo.apk`).

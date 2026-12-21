@@ -72,7 +72,6 @@ interface GameState {
   skipCell: (index: number, to: SkipTo, now: number) => boolean;
   newPin: () => void;
   markCelebrated: (keys: string[]) => void;
-  leaveGame: () => void;
 }
 
 const freshGame = (code: string, config: GameConfig, isHost: boolean): Game => ({
@@ -183,7 +182,6 @@ export const useGame = create<GameState>()(
           const g = get().game;
           if (g) update({ celebrated: [...new Set([...g.celebrated, ...keys])] });
         },
-        leaveGame: () => set({ game: null }),
       };
     },
     {

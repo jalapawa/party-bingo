@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { DownloadAppButton } from '../components/DownloadAppButton';
 import { GameSummary, rulesText } from '../components/GameSummary';
 import { buzz } from '../components/haptics';
 import { CheckIcon } from '../components/icons';
@@ -89,6 +90,7 @@ export default function JoinScreen() {
         </View>
         {found ? <GameSummary config={found.config} code={found.code} /> : <Panel>{status}</Panel>}
         <Button title={joinTitle} height={60} disabled={!found} onPress={onJoinPress} />
+        <DownloadAppButton height={50} />
         <Button title="Back to the start" kind="quiet" height={50} onPress={() => router.replace('/')} />
         <Panel style={{ marginTop: 'auto' }}>
           <Text style={{ fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.soft }}>
