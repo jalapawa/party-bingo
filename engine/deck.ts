@@ -1,7 +1,8 @@
 import { hash32, SALT } from './hash';
 import { seededRng } from './random';
 import { shuffle } from './shuffle';
-import type { Challenge, Deck, GameConfig } from './types';
+import type { Cell } from './board';
+import type { Challenge, Deck, GameConfig, ShownChallenge } from './types';
 
 /** Type ids that are switched on in a type mask (bit i = the deck's i-th type). */
 export function typesInMask(deck: Deck, mask: number): string[] {
@@ -38,4 +39,10 @@ export function gamePool(deck: Deck, config: GameConfig): Challenge[] {
 /** The challenge behind a number (1-based), or undefined if out of range. */
 export function challengeFor(pool: readonly Challenge[], n: number): Challenge | undefined {
   return Number.isInteger(n) && n >= 1 ? pool[n - 1] : undefined;
+}
+
+/** What a square's card shows: its number's challenge or the written one. Undefined on an unopened star square. */
+export function cellChallenge(pool: readonly Challenge[], cell: Cell): ShownChallenge | undefined {
+  if (cell.written) return { type: 'written', stars: 0, ...cell.written };
+  return cell.n == null ? undefined : challengeFor(pool, cell.n);
 }

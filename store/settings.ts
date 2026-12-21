@@ -13,11 +13,15 @@ interface SettingsState {
   size: BoardSize;
   openLimit: number;
   cooldownMin: number;
+  skips: number;
+  starSquares: number;
   setSound: (on: boolean) => void;
   toggleType: (id: string) => void;
   setSize: (size: BoardSize) => void;
   setOpenLimit: (n: number) => void;
   setCooldownMin: (n: number) => void;
+  setSkips: (n: number) => void;
+  setStarSquares: (n: number) => void;
 }
 
 // `persist` saves to AsyncStorage (the browser's localStorage on the web) on every change.
@@ -29,11 +33,15 @@ export const useSettings = create<SettingsState>()(
       size: 4,
       openLimit: 3,
       cooldownMin: 5,
+      skips: 3,
+      starSquares: 1,
       setSound: (sound) => set({ sound }),
       toggleType: (id) => set((s) => ({ typesOff: s.typesOff.includes(id) ? s.typesOff.filter((t) => t !== id) : [...s.typesOff, id] })),
       setSize: (size) => set({ size }),
       setOpenLimit: (openLimit) => set({ openLimit }),
       setCooldownMin: (cooldownMin) => set({ cooldownMin }),
+      setSkips: (skips) => set({ skips }),
+      setStarSquares: (starSquares) => set({ starSquares }),
     }),
     {
       name: 'partybingo-settings',
@@ -45,6 +53,8 @@ export const useSettings = create<SettingsState>()(
         size: s.size,
         openLimit: s.openLimit,
         cooldownMin: s.cooldownMin,
+        skips: s.skips,
+        starSquares: s.starSquares,
       }),
     },
   ),

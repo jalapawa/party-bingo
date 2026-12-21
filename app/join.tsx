@@ -20,7 +20,7 @@ import { colors, fonts } from '../theme';
 import { typeById } from '../content/deck';
 
 const ERRORS: Record<Exclude<DecodeResult, { ok: true }>['error'], string> = {
-  length: 'A game code has 10 characters, like 7K2F-QX9M-4T.',
+  length: 'A game code has 11 characters, like 7K2F-QX9M-4TB.',
   characters: "That code has a character game codes don't use.",
   checksum: "That code doesn't add up. Check for a typo.",
   format: 'This code is from a newer version of Party Bingo. Update the app or reload the page.',
@@ -123,7 +123,7 @@ export default function JoinScreen() {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="7K2F-QX9M-4T"
+          placeholder="7K2F-QX9M-4TB"
           placeholderTextColor={colors.line}
           autoCapitalize="characters"
           autoCorrect={false}

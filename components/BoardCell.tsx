@@ -1,15 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, Text, View } from 'react-native';
 
-import type { Cell } from '../engine/board';
-import type { Challenge } from '../engine/types';
+import { isStar, type Cell } from '../engine/board';
+import type { ShownChallenge } from '../engine/types';
 import { typeById } from '../content/deck';
 import { colors, fonts, glow, numberColor } from '../theme';
-import { CheckIcon, LockIcon } from './icons';
+import { CheckIcon, LockIcon, StarIcon } from './icons';
 
 interface Props {
   cell: Cell;
-  challenge: Challenge | undefined;
+  /** Undefined on a star square nobody has written a challenge for yet. */
+  challenge: ShownChallenge | undefined;
   size: number;
   max: number;
   blocked: boolean;
@@ -19,7 +20,7 @@ interface Props {
   onPress: () => void;
 }
 
-/** One bingo square: hidden number, open keyword, or done. Turns over when flipped. */
+/** One bingo square: hidden number or star, open keyword, or done. Turns over when flipped. */
 export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebrate, onPress }: Props) {
   const turn = useRef(new Animated.Value(cell.state === 'hidden' ? 0 : 1)).current;
   const prev = useRef(cell.state);
@@ -46,11 +47,13 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
   const type = challenge ? typeById[challenge.type] : undefined;
   const color = type?.color ?? colors.line;
   const { state } = cell;
+  const star = isStar(cell);
 
   let borderColor: string = colors.line;
   let borderWidth = 1.5;
   let backgroundColor: string = colors.surface;
   let boxShadow: string | undefined;
+  if (star) borderColor = colors.gold;
   if (state === 'open') {
     borderColor = color;
     borderWidth = 2;
@@ -58,7 +61,7 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
     boxShadow = glow(color, 14, '55');
   }
   if (state === 'done') {
-    borderColor = inLine ? colors.gold : color;
+    borderColor = inLine ? (color === colors.gold ? colors.goldLight : colors.gold) : color;
     borderWidth = inLine ? 3 : 2;
     backgroundColor = color;
     boxShadow = inLine ? glow(colors.gold, 16, '8C') : undefined;
@@ -66,7 +69,7 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
 
   const label =
     state === 'hidden'
-      ? `Number ${cell.n}${blocked ? ', locked for now' : ', tap to flip'}`
+      ? `${star ? 'Star square, someone else writes this challenge' : `Number ${cell.n}`}${blocked ? ', locked for now' : star ? ', tap to open' : ', tap to flip'}`
       : state === 'open'
         ? `${challenge?.keyword}, open. Tap to read`
         : `${challenge?.keyword}, done`;
@@ -105,9 +108,13 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
       >
         {state === 'hidden' && (
           <>
-            <Text style={{ fontFamily: fonts.displayBold, fontSize: Math.min(30, size * 0.42), color: numberColor(cell.n, max) }}>
-              {cell.n}
-            </Text>
+            {cell.n == null ? (
+              <StarIcon size={size * 0.64} pencil />
+            ) : (
+              <Text style={{ fontFamily: fonts.displayBold, fontSize: Math.min(30, size * 0.42), color: numberColor(cell.n, max) }}>
+                {cell.n}
+              </Text>
+            )}
             {blocked && (
               <View style={{ position: 'absolute', top: 6, right: 6 }}>
                 <LockIcon color={colors.muted} size={12} />
@@ -117,9 +124,15 @@ export function BoardCell({ cell, challenge, size, max, blocked, inLine, celebra
         )}
         {state === 'open' && (
           <>
-            <Text style={{ position: 'absolute', top: 5, left: 8, fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted }}>
-              {cell.n}
-            </Text>
+            {cell.n == null ? (
+              <View style={{ position: 'absolute', top: 5, left: 7 }}>
+                <StarIcon size={11} />
+              </View>
+            ) : (
+              <Text style={{ position: 'absolute', top: 5, left: 8, fontFamily: fonts.bodySemi, fontSize: 10, color: colors.muted }}>
+                {cell.n}
+              </Text>
+            )}
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit

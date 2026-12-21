@@ -1,5 +1,5 @@
 // Dev helper: prints a valid witness PIN for a game code (other than the one given).
-// npx tsx scripts/valid-pin.ts 7K2F-QX9M-4T [pinToAvoid]
+// npx tsx scripts/valid-pin.ts 7K2F-QX9M-4TB [pinToAvoid]
 import { decodeGameCode } from '../engine/gameCode';
 import { drawPin } from '../engine/witness';
 

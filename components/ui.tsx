@@ -1,7 +1,8 @@
 // Small building blocks shared by the screens. Shapes and colors follow RankIt.
 
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
+  Keyboard,
   Modal,
   Pressable,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   type GestureResponderEvent,
   type LayoutChangeEvent,
   type StyleProp,
+  type TextProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
@@ -173,8 +175,12 @@ export function Label({ children, style }: { children: ReactNode; style?: StyleP
   return <Text style={[styles.label, style]}>{children}</Text>;
 }
 
-export function Muted({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[styles.muted, style]}>{children}</Text>;
+export function Muted({ children, style, ...rest }: Pick<TextProps, 'children' | 'style' | 'accessibilityLiveRegion'>) {
+  return (
+    <Text style={[styles.muted, style]} {...rest}>
+      {children}
+    </Text>
+  );
 }
 
 export function Toggle(props: { label: string; value: boolean; onChange: (on: boolean) => void; color?: string }) {
@@ -262,35 +268,76 @@ export function Slider({
   );
 }
 
-/** A centred dialog over a dimmed screen (React Native's Alert does nothing on the web). */
+/** Height of the on-screen keyboard, 0 while it is closed (always 0 on the web). */
+function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
+}
+
+/**
+ * A centred dialog over a dimmed screen (React Native's Alert does nothing on the web).
+ * With `form` it sits at the top and scrolls, so the keyboard doesn't cover it, and a tap
+ * outside doesn't close it and lose what was typed.
+ */
 export function Dialog({
   visible,
   onClose,
   children,
   light,
   glowColor,
+  form,
+  style,
 }: {
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
   light?: boolean;
   glowColor?: string;
+  form?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardHeight();
+  const box = (
+    <View
+      style={[
+        styles.dialog,
+        light ? styles.dialogLight : styles.dialogDark,
+        glowColor ? { boxShadow: glow(glowColor, 40, '66') } : null,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+  if (form) {
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+        <ScrollView
+          style={styles.formBackdrop}
+          contentContainerStyle={{ alignItems: 'center', padding: 20, paddingTop: Math.max(insets.top, 20), paddingBottom: 20 + keyboard }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {box}
+        </ScrollView>
+      </Modal>
+    );
+  }
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         {/* Tapping outside closes. It sits beside the dialog, not around it: on the web a
             button can't contain the dialog's own buttons. */}
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
-        <View
-          style={[
-            styles.dialog,
-            light ? styles.dialogLight : styles.dialogDark,
-            glowColor ? { boxShadow: glow(glowColor, 40, '66') } : null,
-          ]}
-        >
-          {children}
-        </View>
+        {box}
       </View>
     </Modal>
   );
@@ -361,6 +408,7 @@ export const styles = StyleSheet.create({
     boxShadow: glow(colors.pink, 12, '88'),
   },
   backdrop: { flex: 1, backgroundColor: 'rgba(11,10,22,0.84)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  formBackdrop: { flex: 1, backgroundColor: 'rgba(11,10,22,0.84)' },
   dialog: { width: '100%', maxWidth: 420, borderRadius: 26, padding: 22, gap: 14 },
   dialogDark: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   dialogLight: { backgroundColor: colors.card },

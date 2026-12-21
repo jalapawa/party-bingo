@@ -1,17 +1,22 @@
-// The game code, e.g. 7K2F-QX9M-4T: 9 characters carry 45 bits of settings
-// and seed, the 10th is a check character that catches typos.
+// The game code, e.g. 7K2F-QX9M-4TB: 10 characters carry 50 bits of settings
+// and seed, the 11th is a check character that catches typos.
 //
 // Bits, most significant first:
 //   format 2 · deck version 6 · language 2 · board size 2 · open limit 3 ·
-//   cooldown minutes 4 · challenge types 6 · seed 20
+//   cooldown minutes 4 · challenge types 6 · skips and star squares 5 · seed 20
+//
+// Skips (0–5) and star squares (1–5) share one field, because 6 × 5 = 30
+// combinations fit in 5 bits. Two fields of their own would need 6.
 
 import type { BoardSize, GameConfig } from './types';
 
 /** Crockford's base32: no I, L, O or U, so nothing is mixed up when typed. */
 export const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
-const CODE_FORMAT = 0;
-const DATA_CHARS = 9;
+/** 0 was the 10-character code from before skips and star squares. */
+const CODE_FORMAT = 1;
+const DATA_CHARS = 10;
+export const CODE_CHARS = DATA_CHARS + 1;
 export const SEED_BITS = 20;
 export const MAX_SEED = 2 ** SEED_BITS - 1;
 const LANGUAGES = ['en'] as const;
@@ -26,6 +31,7 @@ const FIELDS = [
   ['openLimit', 3],
   ['cooldownMin', 4],
   ['typeMask', 6],
+  ['extras', 5],
   ['seed', SEED_BITS],
 ] as const;
 
@@ -46,15 +52,22 @@ function checkValue(values: number[]): number {
   return times2(interim);
 }
 
-/** "7K2FQX9M4T" -> "7K2F-QX9M-4T" */
+/** "7K2FQX9M4TB" -> "7K2F-QX9M-4TB" */
 export function formatCode(raw: string): string {
   return [raw.slice(0, 4), raw.slice(4, 8), raw.slice(8)].filter(Boolean).join('-');
 }
 
-/** The 25 setting bits (everything but the seed) as one number. Used to tie PINs to one game. */
+/** The 30 setting bits (everything but the seed) as one number. Used to tie PINs to one game. */
 export function settingsBits(config: GameConfig): number {
   return Math.floor(packBits(config) / 2 ** SEED_BITS);
 }
+
+/** Open limit 1–5, or 0 for no limit. */
+export const OPEN_LIMIT_RANGE = [0, 5] as const;
+export const COOLDOWN_RANGE = [0, 15] as const;
+export const SKIPS_RANGE = [0, 5] as const;
+export const STAR_SQUARES_RANGE = [1, 5] as const;
+const STAR_STEPS = STAR_SQUARES_RANGE[1] - STAR_SQUARES_RANGE[0] + 1;
 
 function packBits(config: GameConfig): number {
   const values: Record<(typeof FIELDS)[number][0], number> = {
@@ -65,6 +78,7 @@ function packBits(config: GameConfig): number {
     openLimit: config.openLimit,
     cooldownMin: config.cooldownMin,
     typeMask: config.typeMask,
+    extras: config.skips * STAR_STEPS + config.starSquares - STAR_SQUARES_RANGE[0],
     seed: config.seed,
   };
   let bits = 0;
@@ -105,7 +119,7 @@ export function extractCode(input: string): string {
 
 export function decodeGameCode(input: string): DecodeResult {
   const raw = normalizeCode(extractCode(input));
-  if (raw.length !== DATA_CHARS + 1) return { ok: false, error: 'length' };
+  if (raw.length !== CODE_CHARS) return { ok: false, error: 'length' };
   const values = [...raw].map((ch) => ALPHABET.indexOf(ch));
   if (values.some((v) => v < 0)) return { ok: false, error: 'characters' };
   const check = values.pop()!;
@@ -127,6 +141,8 @@ export function decodeGameCode(input: string): DecodeResult {
     size,
     openLimit: out.openLimit,
     cooldownMin: out.cooldownMin,
+    skips: Math.floor(out.extras / STAR_STEPS),
+    starSquares: (out.extras % STAR_STEPS) + STAR_SQUARES_RANGE[0],
     typeMask: out.typeMask,
     seed: out.seed,
   };
@@ -138,14 +154,12 @@ export function decodeGameCode(input: string): DecodeResult {
   return { ok: true, config, code: formatCode(raw) };
 }
 
-/** Open limit 1–5, or 0 for no limit. */
-export const OPEN_LIMIT_RANGE = [0, 5] as const;
-export const COOLDOWN_RANGE = [0, 15] as const;
-
 function validateConfig(c: GameConfig) {
   if (!SIZES.includes(c.size)) throw new Error('Board size must be 3, 4 or 5');
   if (c.openLimit < OPEN_LIMIT_RANGE[0] || c.openLimit > OPEN_LIMIT_RANGE[1]) throw new Error('Open limit must be 0 (no limit) to 5');
   if (c.cooldownMin < COOLDOWN_RANGE[0] || c.cooldownMin > COOLDOWN_RANGE[1]) throw new Error('Cooldown must be 0–15');
+  if (c.skips < SKIPS_RANGE[0] || c.skips > SKIPS_RANGE[1]) throw new Error('Skips must be 0–5');
+  if (c.starSquares < STAR_SQUARES_RANGE[0] || c.starSquares > STAR_SQUARES_RANGE[1]) throw new Error('Star squares must be 1–5');
   if (c.typeMask <= 0 || c.typeMask >= 64) throw new Error('At least one challenge type');
   if (c.seed < 0 || c.seed > MAX_SEED) throw new Error('Seed out of range');
 }
