@@ -2,11 +2,27 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { complete, completedLines, flip, lineKey, luckyFill, newCells, numbersReady, swapNumber, type Cell } from '../engine/board';
-import { poolSize } from '../engine/deck';
+import {
+  complete,
+  completedLines,
+  flip,
+  luckyFill,
+  moveStar,
+  newCells,
+  numbersReady,
+  openStar,
+  skip,
+  skipsLeft,
+  starsPlaced,
+  swapNumber,
+  type Cell,
+  type SkipTo,
+  type SquarePick,
+} from '../engine/board';
+import { gamePool, poolSize } from '../engine/deck';
 import { deck } from '../content/deck';
 import { encodeGameCode, MAX_SEED } from '../engine/gameCode';
-import type { GameConfig } from '../engine/types';
+import type { GameConfig, WrittenChallenge } from '../engine/types';
 import { drawPin } from '../engine/witness';
 
 export interface Game {
@@ -15,8 +31,10 @@ export interface Game {
   /** True on the phone that created the game. */
   isHost: boolean;
   phase: 'picking' | 'playing';
-  /** Numbers typed so far, one per square (null = empty). */
-  draft: (number | null)[];
+  /** Numbers and stars picked so far, one per square (null = empty). */
+  draft: SquarePick[];
+  /** True once the popup that explains star squares was shown. */
+  starInfoSeen: boolean;
   /** Locked-in board. Empty while picking. */
   cells: Cell[];
   /** Time (ms) when the next flip is allowed. */
@@ -27,6 +45,10 @@ export interface Game {
   celebrated: string[];
   /** Jokers spent. One is earned per completed line. */
   jokersUsed: number;
+  /** Skips spent, out of config.skips. */
+  skipsUsed: number;
+  /** Numbers skipped or swapped away. A skip never draws them again. */
+  dropped: number[];
 }
 
 interface GameState {
@@ -34,13 +56,20 @@ interface GameState {
   /** Creates a new game on this phone (replacing any current one) and returns its code. */
   createGame: (settings: Omit<GameConfig, 'seed' | 'deckVersion' | 'language'>) => string;
   joinGame: (code: string, config: GameConfig) => void;
-  setDraft: (draft: (number | null)[]) => void;
+  setDraft: (draft: SquarePick[]) => void;
+  /** Moves a star between squares; null is the row of stars under the board (see moveStar). */
+  moveStar: (from: number | null, to: number | null) => boolean;
+  markStarInfoSeen: () => void;
   luckyFill: () => void;
   lockIn: () => boolean;
   flipCell: (index: number, now: number) => boolean;
+  /** Opens a star square with the challenge another player wrote. */
+  openStar: (index: number, written: WrittenChallenge, now: number) => boolean;
   completeCell: (index: number, witnessPin: string, now: number) => void;
   /** Spends a joker: the open square at index gets number n. */
   useJoker: (index: number, n: number, now: number) => boolean;
+  /** Spends a skip: the open square at index gets another challenge. */
+  skipCell: (index: number, to: SkipTo, now: number) => boolean;
   newPin: () => void;
   markCelebrated: (keys: string[]) => void;
   leaveGame: () => void;
@@ -57,7 +86,16 @@ const freshGame = (code: string, config: GameConfig, isHost: boolean): Game => (
   pin: drawPin(config, Math.random),
   celebrated: [],
   jokersUsed: 0,
+  skipsUsed: 0,
+  dropped: [],
+  starInfoSeen: false,
 });
+
+/** The dropped numbers plus the one a square is about to lose (a written challenge has none). */
+const alsoDropped = (g: Game, index: number) => {
+  const n = g.cells[index].n;
+  return n == null ? g.dropped : [...g.dropped, n];
+};
 
 export const useGame = create<GameState>()(
   persist(
@@ -81,6 +119,14 @@ export const useGame = create<GameState>()(
         },
         joinGame: (code, config) => set({ game: freshGame(code, config, false) }),
         setDraft: (draft) => update({ draft }),
+        moveStar: (from, to) => {
+          const g = get().game;
+          const draft = g && moveStar(g.draft, from, to, g.config.starSquares);
+          if (!draft) return false;
+          update({ draft });
+          return true;
+        },
+        markStarInfoSeen: () => update({ starInfoSeen: true }),
         luckyFill: () => {
           const g = get().game;
           if (g) update({ draft: luckyFill(g.draft, poolSize(deck, g.config.typeMask), Math.random) });
@@ -88,13 +134,21 @@ export const useGame = create<GameState>()(
         lockIn: () => {
           const g = get().game;
           if (!g || !numbersReady(g.draft, poolSize(deck, g.config.typeMask))) return false;
-          update({ phase: 'playing', cells: newCells(g.draft as number[]), cooldownEnd: 0 });
+          if (starsPlaced(g.draft) > g.config.starSquares) return false;
+          update({ phase: 'playing', cells: newCells(g.draft as Exclude<SquarePick, null>[]), cooldownEnd: 0 });
           return true;
         },
         flipCell: (index, now) => {
           const g = get().game;
           if (!g) return false;
           const r = flip(g.cells, index, g.config, g.cooldownEnd, now);
+          if (!r) return false;
+          update(r);
+          return true;
+        },
+        openStar: (index, written, now) => {
+          const g = get().game;
+          const r = g && openStar(g.cells, index, written, g.config, g.cooldownEnd, now);
           if (!r) return false;
           update(r);
           return true;
@@ -110,7 +164,15 @@ export const useGame = create<GameState>()(
           if (!g || completedLines(g.cells, g.config.size).length <= g.jokersUsed) return false;
           const cells = swapNumber(g.cells, index, n, poolSize(deck, g.config.typeMask), now);
           if (!cells) return false;
-          update({ cells, jokersUsed: g.jokersUsed + 1 });
+          update({ cells, jokersUsed: g.jokersUsed + 1, dropped: alsoDropped(g, index) });
+          return true;
+        },
+        skipCell: (index, to, now) => {
+          const g = get().game;
+          if (!g || skipsLeft(g.config.skips, g.skipsUsed) < 1) return false;
+          const cells = skip(g.cells, index, to, gamePool(deck, g.config), g.dropped, now, Math.random);
+          if (!cells) return false;
+          update({ cells, skipsUsed: g.skipsUsed + 1, dropped: alsoDropped(g, index) });
           return true;
         },
         newPin: () => {
@@ -130,18 +192,12 @@ export const useGame = create<GameState>()(
       // Version 2: the PIN lock went away, lines are remembered by name, jokers arrived.
       // Version 3: challenge list v2. A game from an older list can't be rebuilt, so it is dropped.
       // Version 4: challenge list v3, dropped the same way.
-      version: 4,
+      // Version 5: skips and star squares made the game code longer. Players on this version can't
+      // join or confirm an older game, so it is dropped too.
+      version: 5,
       migrate: (saved, version) => {
-        const s = saved as { game: (Game & { linesSeen?: number; wrongTries?: number; lockUntil?: number }) | null };
-        if (version < 2 && s.game) {
-          const { linesSeen: _l, wrongTries: _w, lockUntil: _u, ...game } = s.game;
-          s.game = {
-            ...game,
-            celebrated: completedLines(game.cells, game.config.size).map(lineKey),
-            jokersUsed: 0,
-          };
-        }
-        if (version < 4 && s.game && s.game.config.deckVersion !== deck.version) s.game = null;
+        const s = saved as { game: Game | null };
+        if (version < 5) s.game = null;
         return s as unknown as GameState;
       },
       partialize: (s) => ({ game: s.game }),

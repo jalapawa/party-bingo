@@ -1,5 +1,6 @@
 // Screen 3: play the board. Flip numbers into challenges within the open limit
-// and cooldown, get them confirmed, complete lines, spend jokers.
+// and cooldown, let others write star squares, get challenges confirmed or skip
+// them, complete lines, spend jokers.
 
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,11 +12,23 @@ import { ChallengeDialog } from '../components/ChallengeDialog';
 import { buzz } from '../components/haptics';
 import { ClockIcon, KeyIcon, QrIcon } from '../components/icons';
 import { playSound } from '../components/sounds';
+import { StarDialog } from '../components/StarDialog';
 import { ConfirmDialog, Header, IconButton, Muted, Screen } from '../components/ui';
 import { formatMs, useNow } from '../components/useNow';
 import { deck } from '../content/deck';
-import { completedLines, flipStatus, isFullBoard, jokersLeft, lineKey, openCount } from '../engine/board';
-import { challengeFor, gamePool } from '../engine/deck';
+import {
+  completedLines,
+  drawableNumbers,
+  flipStatus,
+  harderStars,
+  isFullBoard,
+  isStar,
+  jokersLeft,
+  lineKey,
+  openCount,
+  skipsLeft,
+} from '../engine/board';
+import { cellChallenge, gamePool } from '../engine/deck';
 import { useGame } from '../store/game';
 import { useHydrated } from '../store/useHydrated';
 import { colors, fonts, glow } from '../theme';
@@ -32,6 +45,10 @@ export default function BoardScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   // The square whose challenge is being shown for the first time, right after its flip.
   const [justFlipped, setJustFlipped] = useState<number | null>(null);
+  // The star square being opened: another player is about to write its challenge.
+  const [starAt, setStarAt] = useState<number | null>(null);
+  // Shown above a challenge that just replaced a skipped one.
+  const [news, setNews] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
   const size = game?.config.size ?? 4;
   const cellSize = useCellSize(size, 240);
@@ -92,13 +109,24 @@ export default function BoardScreen() {
     if (cell.state !== 'hidden') {
       playSound('tap');
       setJustFlipped(null);
+      setNews('');
       setSelected(i);
+      return;
+    }
+    if (isStar(cell)) {
+      if (status?.kind === 'ready') {
+        playSound('tap');
+        setStarAt(i);
+      } else {
+        buzz('light');
+      }
       return;
     }
     if (store.flipCell(i, Date.now())) {
       playSound('flip');
       buzz('impact');
       // Show the new challenge straight away, with just a "Got it" button.
+      setNews('');
       setJustFlipped(i);
       setSelected(i);
     } else {
@@ -107,6 +135,10 @@ export default function BoardScreen() {
   };
 
   const sel = selected != null ? game.cells[selected] : null;
+  const skips = skipsLeft(game.config.skips, game.skipsUsed);
+  // One star harder than the selected challenge, if such a challenge is left to draw.
+  const harder = sel ? harderStars(sel, pool) : null;
+  const canGoHarder = harder != null && drawableNumbers(game.cells, pool, game.dropped, harder).length > 0;
   const linesText = lines.length === 1 ? '1 line' : `${lines.length} lines`;
 
   return (
@@ -173,7 +205,7 @@ export default function BoardScreen() {
           <BoardCell
             key={i}
             cell={c}
-            challenge={challengeFor(pool, c.n)}
+            challenge={cellChallenge(pool, c)}
             size={cellSize}
             max={max}
             blocked={c.state === 'hidden' && status?.kind !== 'ready'}
@@ -216,14 +248,17 @@ export default function BoardScreen() {
 
       <ChallengeDialog
         cell={sel}
-        challenge={sel ? challengeFor(pool, sel.n) : undefined}
+        challenge={sel ? cellChallenge(pool, sel) : undefined}
         config={game.config}
         ownPin={game.pin}
         onNewPin={store.newPin}
         firstLook={selected != null && selected === justFlipped}
+        news={news}
         jokers={jokers}
+        skips={skips}
+        harderStars={canGoHarder ? harder : null}
         max={max}
-        boardNumbers={game.cells.map((c) => c.n)}
+        boardNumbers={game.cells.flatMap((c) => c.n ?? [])}
         onClose={() => {
           setSelected(null);
           setJustFlipped(null);
@@ -235,6 +270,26 @@ export default function BoardScreen() {
           buzz('success');
         }}
         onJoker={(n) => store.useJoker(selected!, n, Date.now())}
+        onSkip={(to) => {
+          if (!store.skipCell(selected!, to, Date.now())) return false;
+          const left = skips - 1;
+          setNews(`New challenge. ${left === 0 ? 'No skips left.' : left === 1 ? '1 skip left.' : `${left} skips left.`}`);
+          setJustFlipped(selected);
+          return true;
+        }}
+      />
+      <StarDialog
+        visible={starAt != null}
+        onClose={() => setStarAt(null)}
+        onSave={(written) => {
+          if (starAt == null || !store.openStar(starAt, written, Date.now())) return;
+          playSound('flip');
+          buzz('impact');
+          setStarAt(null);
+          setNews('');
+          setJustFlipped(starAt);
+          setSelected(starAt);
+        }}
       />
       <ConfirmDialog
         visible={confirmLeave}

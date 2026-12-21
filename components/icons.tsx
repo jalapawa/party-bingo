@@ -1,6 +1,8 @@
 import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { colors } from '../theme';
+
 interface IconProps {
   color: string;
   size?: number;
@@ -95,3 +97,30 @@ export function Stars({ n, size = 12, on, off, gap = 2 }: { n: number; size?: nu
     </View>
   );
 }
+
+/** The big star of a star square. With `pencil`: tap it and another player writes the challenge. */
+export function StarIcon({ size, pencil, color = colors.gold }: { size: number; pencil?: boolean; color?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox={pencil ? '0 0 48 48' : '0 0 44 44'}>
+      <Path
+        d="M22 4l5.4 11.4 12.6 1.7-9.2 8.7 2.3 12.5L22 32.2l-11.1 6.1 2.3-12.5L4 17.1l12.6-1.7z"
+        fill={color}
+        stroke={color}
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      {pencil && (
+        <>
+          <Circle cx={35} cy={35} r={11} fill={colors.night} stroke={color} strokeWidth={2} />
+          <Path d="M30.5 39.5l1-3.6 6.4-6.4 2.6 2.6-6.4 6.4z" fill={color} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+export const HarderIcon = (p: IconProps) => <Icon {...p} strokeWidth={2.4} d={['M6 11l6-6 6 6', 'M6 19l6-6 6 6']} />;
+export const ShuffleIcon = (p: IconProps) => (
+  <Icon {...p} strokeWidth={2.4} d={['M3 7h4l10 10h4', 'M18 14l3 3-3 3', 'M3 17h4l3-3', 'M14 10l3-3h4', 'M18 4l3 3-3 3']} />
+);
+export const PencilIcon = (p: IconProps) => <Icon {...p} strokeWidth={2.4} d={['M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z']} />;

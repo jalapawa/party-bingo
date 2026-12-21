@@ -24,6 +24,8 @@ export const colors = {
   red: '#FF5C7A',
   /** a completed bingo line */
   gold: '#FFD24D',
+  /** the line border on a square that is gold itself */
+  goldLight: '#FFF6D6',
   /** difficulty stars on the light challenge card */
   goldOnCard: '#E0A100',
 } as const;

@@ -6,8 +6,18 @@ import type { GameConfig } from '../engine/types';
 import { colors, fonts } from '../theme';
 import { Panel } from './ui';
 
+const count = (n: number, one: string) => `${n === 0 ? 'no' : n} ${one}${n === 1 ? '' : 's'}`;
+
+// Non-breaking spaces keep each rule on one line, so a "3" never ends up apart from its "skips".
 export const rulesText = (c: GameConfig) =>
-  `${c.openLimit === 0 ? 'no open limit' : `${c.openLimit} open at once`} · ${c.cooldownMin === 0 ? 'no cooldown' : `${c.cooldownMin} min cooldown`}`;
+  [
+    c.openLimit === 0 ? 'no open limit' : `${c.openLimit} open at once`,
+    c.cooldownMin === 0 ? 'no cooldown' : `${c.cooldownMin} min cooldown`,
+    count(c.skips, 'skip'),
+    count(c.starSquares, 'star square'),
+  ]
+    .map((rule) => rule.replace(/ /g, '\u00A0'))
+    .join(' · ');
 
 /** Board, rules and chips for the optional types a game has on (the always-on ones aren't shown). */
 export function GameSummary({ config, code }: { config: GameConfig; code?: string }) {

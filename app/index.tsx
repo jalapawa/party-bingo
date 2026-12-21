@@ -1,4 +1,4 @@
-// Screen 1: set up a game. Pick the optional challenge types, board size, open limit and cooldown.
+// Screen 1: set up a game. Pick the optional challenge types, board size, open limit, cooldown, skips and star squares.
 // A long press on a type shows an example challenge from it.
 
 import { useRouter } from 'expo-router';
@@ -13,7 +13,7 @@ import { Button, ConfirmDialog, Dialog, IconButton, Label, Muted, Panel, Screen,
 import { APK_URL, offerAndroidApp } from '../config';
 import { deck } from '../content/deck';
 import { maskForTypes, poolSize } from '../engine/deck';
-import { extractCode } from '../engine/gameCode';
+import { extractCode, SKIPS_RANGE, STAR_SQUARES_RANGE } from '../engine/gameCode';
 import type { BoardSize, Challenge } from '../engine/types';
 import { useGame } from '../store/game';
 import { typesOn, useSettings } from '../store/settings';
@@ -30,7 +30,7 @@ export default function SetupScreen() {
   const [confirmNew, setConfirmNew] = useState(false);
   const [example, setExample] = useState<Challenge | null>(null);
 
-  // The website is opened from a QR link like …/party-bingo/#g=7K2F-QX9M-4T: go straight to joining.
+  // The website is opened from a QR link like …/party-bingo/#g=7K2F-QX9M-4TB: go straight to joining.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const { hash } = window.location;
@@ -58,7 +58,7 @@ export default function SetupScreen() {
 
   const create = () => {
     setConfirmNew(false);
-    createGame({ size: s.size, openLimit: s.openLimit, cooldownMin: s.cooldownMin, typeMask: mask });
+    createGame({ size: s.size, openLimit: s.openLimit, cooldownMin: s.cooldownMin, skips: s.skips, starSquares: s.starSquares, typeMask: mask });
     playSound('lock');
     buzz('success');
     router.push('/created');
@@ -201,6 +201,18 @@ export default function SetupScreen() {
         <SliderRow label="Cooldown between flips" valueText={s.cooldownMin === 0 ? 'Off' : `${s.cooldownMin} min`}>
           <Slider label="Cooldown between flips, minutes" value={s.cooldownMin} min={0} max={15} onChange={s.setCooldownMin} />
         </SliderRow>
+        <SliderRow label="Skips per player" valueText={s.skips === 0 ? 'Off' : String(s.skips)}>
+          <Slider label="Skips per player" value={s.skips} min={SKIPS_RANGE[0]} max={SKIPS_RANGE[1]} onChange={s.setSkips} />
+        </SliderRow>
+        <SliderRow label="Star squares" valueText={String(s.starSquares)} hint="Someone else writes the challenge">
+          <Slider
+            label="Star squares"
+            value={s.starSquares}
+            min={STAR_SQUARES_RANGE[0]}
+            max={STAR_SQUARES_RANGE[1]}
+            onChange={s.setStarSquares}
+          />
+        </SliderRow>
       </Panel>
 
       <View style={{ marginTop: 'auto', gap: 10 }}>
@@ -254,13 +266,14 @@ export default function SetupScreen() {
   );
 }
 
-function SliderRow({ label, valueText, children }: { label: string; valueText: string; children: React.ReactNode }) {
+function SliderRow({ label, valueText, hint, children }: { label: string; valueText: string; hint?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Text style={{ fontFamily: fonts.display, fontSize: 16, color: colors.ink }}>{label}</Text>
         <Text style={{ fontFamily: fonts.displayBold, fontSize: 16, color: colors.pink }}>{valueText}</Text>
       </View>
+      {hint && <Muted style={{ fontSize: 12, lineHeight: 16 }}>{hint}</Muted>}
       {children}
     </View>
   );

@@ -8,22 +8,31 @@ import {
   bingoLines,
   complete,
   completedLines,
+  drawableNumbers,
   flip,
   flipStatus,
+  harderStars,
   isFullBoard,
+  isStar,
   jokersLeft,
   lineKey,
   luckyFill,
+  moveStar,
   newCells,
   numberProblems,
   numbersReady,
+  openStar,
+  skip,
+  skipsLeft,
   swapNumber,
+  type Cell,
 } from '../board';
-import { challengeFor, gamePool, maskForTypes, optionalTypesInMask, poolSize, typesInMask } from '../deck';
+import { cellChallenge, challengeFor, gamePool, maskForTypes, optionalTypesInMask, poolSize, typesInMask } from '../deck';
 import { ALPHABET, decodeGameCode, encodeGameCode, extractCode, gameLink, MAX_SEED, normalizeCode } from '../gameCode';
 import { seededRng } from '../random';
 import type { Deck, GameConfig } from '../types';
 import { checkWitnessPin, checkWitnessQr, drawPin, isValidPin, PIN_DIVISOR, witnessQrPayload } from '../witness';
+import { writtenChallenge } from '../written';
 
 const deck = deckJson as Deck;
 
@@ -33,6 +42,8 @@ const config: GameConfig = {
   size: 4,
   openLimit: 3,
   cooldownMin: 5,
+  skips: 3,
+  starSquares: 1,
   typeMask: maskForTypes(deck, ['social', 'strangers', 'undercover']),
   seed: 123_456,
 };
@@ -70,7 +81,7 @@ describe('challenge file', () => {
 describe('game code', () => {
   it('round-trips every setting', () => {
     const code = encodeGameCode(config);
-    assert.match(code, /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{2}$/);
+    assert.match(code, /^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{3}$/);
     const back = decodeGameCode(code);
     assert.ok(back.ok);
     if (back.ok) assert.deepEqual(back.config, config);
@@ -78,14 +89,26 @@ describe('game code', () => {
 
   it('round-trips the extremes', () => {
     for (const c of [
-      { ...config, size: 3 as const, openLimit: 1, cooldownMin: 0, typeMask: 1, seed: 0 },
-      { ...config, size: 5 as const, openLimit: 5, cooldownMin: 15, typeMask: 63, seed: MAX_SEED },
+      { ...config, size: 3 as const, openLimit: 1, cooldownMin: 0, skips: 0, starSquares: 1, typeMask: 1, seed: 0 },
+      { ...config, size: 5 as const, openLimit: 5, cooldownMin: 15, skips: 5, starSquares: 5, typeMask: 63, seed: MAX_SEED },
       { ...config, openLimit: 0 },
     ]) {
       const back = decodeGameCode(encodeGameCode(c));
       assert.ok(back.ok);
       if (back.ok) assert.deepEqual(back.config, c);
     }
+  });
+
+  it('round-trips every mix of skips and star squares', () => {
+    for (let skips = 0; skips <= 5; skips++) {
+      for (let starSquares = 1; starSquares <= 5; starSquares++) {
+        const back = decodeGameCode(encodeGameCode({ ...config, skips, starSquares }));
+        assert.ok(back.ok);
+        if (back.ok) assert.deepEqual([back.config.skips, back.config.starSquares], [skips, starSquares]);
+      }
+    }
+    assert.throws(() => encodeGameCode({ ...config, skips: 6 }));
+    assert.throws(() => encodeGameCode({ ...config, starSquares: 0 }));
   });
 
   it('reads lower case, no dashes, look-alike letters and full links', () => {
@@ -121,7 +144,8 @@ describe('game code', () => {
 
   it('rejects wrong length and unknown characters', () => {
     assert.deepEqual(decodeGameCode('ABC'), { ok: false, error: 'length' });
-    assert.deepEqual(decodeGameCode('UUUU-UUUU-UU'), { ok: false, error: 'characters' });
+    assert.deepEqual(decodeGameCode('7K2F-QX9M-4T'), { ok: false, error: 'length' }, 'codes from before skips');
+    assert.deepEqual(decodeGameCode('UUUU-UUUU-UUU'), { ok: false, error: 'characters' });
   });
 
   it('builds the link with the code after #', () => {
@@ -169,6 +193,117 @@ describe('picking numbers', () => {
     assert.equal(filled[0], 5);
     assert.equal(filled[3], 7);
     assert.ok(numbersReady(filled, 9));
+  });
+});
+
+describe('star squares', () => {
+  const rules = { openLimit: 2, cooldownMin: 5 };
+  const written = writtenChallenge('Bow to three people', 'big bow', 'Anna')!;
+
+  it('count as filled and are left alone by lucky fill', () => {
+    assert.deepEqual(numberProblems(['star', 'star', null], 9), [null, null, 'empty']);
+    const filled = luckyFill(['star', null, 2], 9, seededRng(1));
+    assert.equal(filled[0], 'star');
+    assert.ok(numbersReady(filled, 9));
+  });
+
+  it('move from the row onto the board, around it and off again', () => {
+    assert.deepEqual(moveStar([1, null, 3], null, 0, 1), ['star', null, 3]);
+    assert.deepEqual(moveStar(['star', null, 3], 0, 2, 1), [null, null, 'star']);
+    assert.deepEqual(moveStar(['star', null, 3], 0, null, 1), [null, null, 3]);
+  });
+
+  it('never go over the limit or on top of each other', () => {
+    assert.equal(moveStar(['star', null, 3], null, 1, 1), null);
+    assert.equal(moveStar(['star', 'star', 3], 0, 1, 2), null);
+    assert.equal(moveStar(['star', null, 3], null, 0, 2), null);
+    assert.equal(moveStar(['star', null, 3], 0, 0, 2), null);
+  });
+
+  it('open only with a written challenge, and that counts as a flip', () => {
+    const start = newCells(['star', 2, 3]);
+    assert.ok(isStar(start[0]));
+    assert.equal(flip(start, 0, rules, 0, 0), null, 'a plain flip');
+    assert.equal(openStar(start, 1, written, rules, 0, 0), null, 'not a star');
+    const r = openStar(start, 0, written, rules, 0, 1000)!;
+    assert.deepEqual(r.cells[0], { n: null, written, state: 'open', openedAt: 1000 });
+    assert.equal(r.cooldownEnd, 1000 + 5 * 60_000);
+    assert.equal(isStar(r.cells[0]), false);
+    assert.equal(openStar(newCells(['star', 'star']), 0, written, rules, 5000, 1000), null, 'cooldown');
+    assert.equal(complete(r.cells, 0, '1234', 2000)![0].state, 'done');
+  });
+
+  it('show the written challenge', () => {
+    const pool = gamePool(deck, config);
+    assert.equal(cellChallenge(pool, newCells(['star'])[0]), undefined);
+    assert.equal(cellChallenge(pool, newCells([4])[0]), pool[3]);
+    assert.deepEqual(cellChallenge(pool, { n: null, written, state: 'open' }), {
+      type: 'written',
+      stars: 0,
+      text: 'Bow to three people',
+      keyword: 'BIG BOW',
+      author: 'Anna',
+    });
+  });
+
+  it('tidy up what the writer typed', () => {
+    assert.equal(writtenChallenge('  \n '), null);
+    assert.deepEqual(writtenChallenge(' Sing\n a  song ', ' ', ' '), { text: 'Sing a song', keyword: 'CUSTOM' });
+    const long = writtenChallenge('x'.repeat(500), 'abcdefghijklmnop', 'y'.repeat(50))!;
+    assert.deepEqual([long.text.length, long.keyword.length, long.author!.length], [140, 11, 14]);
+  });
+});
+
+describe('skips', () => {
+  const pool = gamePool(deck, config);
+  const numberWith = (stars: number, not: number[] = []) => pool.findIndex((c, i) => c.stars === stars && !not.includes(i + 1)) + 1;
+  const board = (n: number): Cell[] => [{ n, state: 'open' }, ...newCells([numberWith(2, [n]), numberWith(3, [n])])];
+  const rng = seededRng(5);
+
+  it('counts down from the number allowed', () => {
+    assert.equal(skipsLeft(3, 1), 2);
+    assert.equal(skipsLeft(0, 0), 0);
+  });
+
+  it('harder draws exactly one star more', () => {
+    for (const stars of [1, 2]) {
+      const cells = board(numberWith(stars));
+      for (let i = 0; i < 40; i++) {
+        const next = skip(cells, 0, 'harder', pool, [], 7, rng)!;
+        assert.equal(pool[next[0].n! - 1].stars, stars + 1);
+        assert.deepEqual([next[0].state, next[0].openedAt], ['open', 7]);
+        assert.ok(!cells.some((c) => c.n === next[0].n));
+      }
+    }
+  });
+
+  it('nothing is harder than 3 stars or a written challenge', () => {
+    assert.equal(skip(board(numberWith(3)), 0, 'harder', pool, [], 0, rng), null);
+    const cells: Cell[] = [{ n: null, written: { keyword: 'A', text: 'B' }, state: 'open' }];
+    assert.equal(harderStars(cells[0], pool), null);
+    assert.equal(skip(cells, 0, 'harder', pool, [], 0, rng), null);
+    assert.ok(skip(cells, 0, 'random', pool, [], 0, rng)![0].n);
+  });
+
+  it('never draws a number that is on the board or was dropped before', () => {
+    const cells = board(numberWith(1));
+    const keep = pool.length;
+    const dropped = pool.map((_, i) => i + 1).filter((n) => n !== keep && !cells.some((c) => c.n === n));
+    assert.deepEqual(drawableNumbers(cells, pool, dropped), [keep]);
+    assert.equal(skip(cells, 0, 'random', pool, dropped, 0, rng)![0].n, keep);
+    assert.equal(skip(cells, 0, 'random', pool, [...dropped, keep], 0, rng), null);
+  });
+
+  it('can be replaced by a written challenge, which leaves nothing of the old one', () => {
+    const written = { keyword: 'SING', text: 'Sing a song' };
+    const next = skip(board(5), 0, written, pool, [], 9, rng)!;
+    assert.deepEqual(next[0], { n: null, written, state: 'open', openedAt: 9 });
+    const back = skip(next, 0, 'random', pool, [], 10, rng)!;
+    assert.equal(back[0].written, undefined);
+  });
+
+  it('only works on open squares', () => {
+    assert.equal(skip(board(5), 1, 'random', pool, [], 0, rng), null);
   });
 });
 
